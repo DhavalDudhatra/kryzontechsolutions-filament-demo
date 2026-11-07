@@ -21,9 +21,7 @@ class HomeController extends Controller
                 'name' => $product->name,
                 'price' => $product->price,
                 'description' => $product->description_text,
-                'image' => $product->image
-                    ? asset('storage/'.$product->image)
-                    : null,
+                'image' => $product->image_url,
                 'category' => $product->category?->name,
             ]);
 
