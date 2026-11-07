@@ -24,7 +24,9 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'auth' => ['user' => $user],
+            'auth' => [
+                'user' => $user ? ['id' => $user->id, 'name' => $user->name, 'email' => $user->email] : null,
+            ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'logo' => [
                 'light' => (new Setting)->lightLogoUrl(),
