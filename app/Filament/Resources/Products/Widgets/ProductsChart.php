@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Products\Widgets;
 use App\Enums\Permission;
 use App\Filament\Widgets\Concerns\FiltersDashboardData;
 use App\Filament\Widgets\Concerns\IsNotLazyLoaded;
+use App\Models\Product;
 use Filament\Widgets\ChartWidget;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Illuminate\Support\Facades\Gate;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Gate;
 class ProductsChart extends ChartWidget
 {
     // Shared date-range handling and monthly aggregation.
-    /** @use FiltersDashboardData<Product> */
+    /** @use FiltersDashboardData<\App\Models\Product> */
     use FiltersDashboardData;
 
     // Accesses the dashboard's selected filters.
@@ -21,9 +22,9 @@ class ProductsChart extends ChartWidget
 
     protected ?string $maxHeight = '300px';
 
-    protected ?string $heading = 'Product creation trend';
+    protected ?string $heading = 'How your range is growing';
 
-    protected ?string $description = 'Products created each month in the selected date range.';
+    protected ?string $description = 'New products added each month. A rising line means more items for shoppers to browse.';
 
     protected static ?int $sort = 2;
 
@@ -43,7 +44,11 @@ class ProductsChart extends ChartWidget
             $this->pageFilters['endDate'] ?? null,
         );
 
-        $series = $this->monthlySeries($this->dashboardSnapshot($start, $end)['monthly'], $start, $end);
+        $series = $this->monthlySeries(
+            $this->dashboardSnapshot($start, $end)['monthly'],
+            $start,
+            $end,
+        );
 
         return [
             'datasets' => [

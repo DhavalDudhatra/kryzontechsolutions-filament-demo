@@ -4,7 +4,11 @@ namespace App\Providers;
 
 use App\Models\Setting;
 use App\Support\SettingsStore;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // No additional service registration required.
     }
 
     /**
@@ -21,6 +25,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Apply rate limiting for order requests: 5 per minute per IP/email combination.
+        RateLimiter::for('orders', function (Request $request): Limit {
+            $email = Str::lower((string) $request->input('customer_email'));
+
+            return Limit::perMinute(5)->by($request->ip().'|'.$email);
+        });
+
+        // Apply runtime settings from the settings store.
         $this->applyRuntimeSettings();
     }
 
