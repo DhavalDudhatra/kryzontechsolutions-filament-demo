@@ -5,21 +5,22 @@ namespace App\Filament\Widgets;
 use App\Enums\Permission;
 use App\Filament\Widgets\Concerns\FiltersDashboardData;
 use App\Filament\Widgets\Concerns\IsNotLazyLoaded;
+use App\Models\Product;
 use Filament\Widgets\ChartWidget;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Illuminate\Support\Facades\Gate;
 
 class ProductsStatusPieChart extends ChartWidget
 {
-    /** @use FiltersDashboardData<Product> */
+    /** @use FiltersDashboardData<\App\Models\Product> */
     use FiltersDashboardData;
 
     use InteractsWithPageFilters;
     use IsNotLazyLoaded;
 
-    protected ?string $heading = 'Product status';
+    protected ?string $heading = 'What shoppers can see';
 
-    protected ?string $description = 'Products added in the selected period, grouped by active status.';
+    protected ?string $description = 'Of the new products in this period, how many are live on your store (active) versus hidden (inactive).';
 
     protected static ?int $sort = 3;
 
