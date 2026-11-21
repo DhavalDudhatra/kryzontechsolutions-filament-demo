@@ -45,7 +45,6 @@ class RolePermissionSeeder extends Seeder
         return [
             PermissionEnum::ProductsView->value,
             PermissionEnum::CategoriesView->value,
-            PermissionEnum::OrdersView->value,
         ];
     }
 
