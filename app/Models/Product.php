@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * Product model with image storage, category relation, and soft deletes.
@@ -18,7 +20,13 @@ use Illuminate\Support\Str;
  */
 class Product extends Model
 {
-    use ManagesStorage, SoftDeletes;
+    use LogsActivity, ManagesStorage, SoftDeletes;
+
+    // Track catalogue changes for the audit trail.
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logFillable()->useLogName('catalogue.products')->logOnlyDirty()->dontLogEmptyChanges();
+    }
 
     protected $fillable = ['name', 'price', 'is_active', 'image', 'description', 'category_id', 'stock_quantity',
         'low_stock_threshold', ];
@@ -32,14 +40,13 @@ class Product extends Model
 
     protected static function booted(): void
     {
+        // Record the acting admin ID, only when someone is actually authenticated.
         static::creating(function (Product $product): void {
-            // Auth ids are integers in this application, per the users table.
-            // Record the acting admin, only when someone is actually authenticated.
             $product->created_by = $product->created_by ?? (filled($authId = Auth::id()) ? (int) $authId : null);
         });
     }
 
-    /** @return Attribute<string|null, never> */
+    // Getter for the product's image URL, with fallback to default no-image asset.
     protected function imageUrl(): Attribute
     {
         return Attribute::make(
@@ -47,25 +54,25 @@ class Product extends Model
         );
     }
 
-    /** @return Attribute<string, never> */
+    // Getter for the decoded and stripped product description text.
     protected function descriptionText(): Attribute
     {
         return Attribute::make(get: fn (): string => html_entity_decode(strip_tags((string) $this->description)));
     }
 
-    /** @return BelongsTo<Category, $this> */
+    // BelongsTo relationship to the product's category.
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
-    /** @return BelongsTo<User, $this> */
+    // BelongsTo relationship to the user who created this product.
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    // Normalize imported image paths for storage.
+    // Normalize imported image paths for storage consistency.
     public static function normalizeImagePath(?string $path): ?string
     {
         $path = trim((string) $path);

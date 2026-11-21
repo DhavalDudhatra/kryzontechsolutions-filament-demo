@@ -23,6 +23,8 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
 use RuntimeException;
 use SensitiveParameter;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -35,7 +37,13 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasEmailAuthentication, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasRoles, InteractsWithEmailAuthentication, ManagesStorage, MustVerifyEmailTrait, Notifiable;
+    use HasFactory, HasRoles, InteractsWithEmailAuthentication, LogsActivity, ManagesStorage, MustVerifyEmailTrait, Notifiable;
+
+    // Log safe profile changes without sensitive credentials.
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logOnly(['name', 'email', 'is_2fa_enabled', 'avatar_url'])->useLogName('access.users')->logOnlyDirty()->dontLogEmptyChanges();
+    }
 
     protected static function booted(): void
     {
@@ -54,7 +62,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     // Determine admin panel access based on assigned roles and permissions.
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->roles()->exists();
+        return $this->hasAnyRole(['super_admin', 'admin']);
     }
 
     public function getFilamentAvatarUrl(): ?string

@@ -6,6 +6,8 @@ use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Auth;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 use Stringable;
 
 /**
@@ -20,7 +22,15 @@ use Stringable;
  */
 class EmailTemplate extends Model
 {
+    use LogsActivity;
+
     protected $fillable = ['template_key', 'template_name', 'email_subject', 'email_body', 'cc', 'bcc', 'is_active'];
+
+    // Track template changes for the audit trail.
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logFillable()->useLogName('content.email_templates')->logOnlyDirty()->dontLogEmptyChanges();
+    }
 
     protected $casts = [
         'cc' => 'array',
