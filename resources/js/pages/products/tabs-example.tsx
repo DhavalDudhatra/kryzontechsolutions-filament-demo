@@ -1,6 +1,7 @@
-import { TabNavigation, TabContent } from "@/components";
-import { index as productsIndex } from "@/routes/products/index";
+import { TabContent } from "@/components/TabContent";
+import { TabNavigation } from "@/components/TabNavigation";
 import { ArrowDown } from "lucide-react";
+import { useState } from "react";
 
 interface Product {
     id: number;

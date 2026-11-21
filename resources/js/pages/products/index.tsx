@@ -104,8 +104,10 @@ export default function Products({ products, default_no_image }: Props) {
                                     {/* Products Grid */}
                                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
                                         {categoryProducts.map((product) => (
-                                            <article
+                                            <Link
+                                                href={`/products/${product.id}`}
                                                 key={product.id}
+                                                aria-label={`View ${product.name}`}
                                                 className={`group min-w-0 overflow-hidden rounded-xl shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg ${isDark
                                                     ? 'border-gray-700 bg-gray-900'
                                                     : 'border-gray-200 bg-white'
@@ -166,7 +168,7 @@ export default function Products({ products, default_no_image }: Props) {
                                                             'No description available.'}
                                                     </p>
                                                 </div>
-                                            </article>
+                                            </Link>
                                         ))}
                                     </div>
                                 </section>

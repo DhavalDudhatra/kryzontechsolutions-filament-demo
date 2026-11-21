@@ -1,6 +1,7 @@
-import { AdminTabNavigation, AdminTabContent } from "@/components";
+import { AdminTabContent } from "@/components/AdminTabContent";
+import { AdminTabNavigation } from "@/components/AdminTabNavigation";
 import { Head } from "@inertiajs/react";
-import { Calendar, Settings, Shield } from "lucide-react";
+import { useState } from "react";
 
 interface TabContent {
     title: string;
@@ -13,9 +14,9 @@ interface AdminTabsProps {
 
 export function AdminTabs({ initialTab }: AdminTabsProps) {
     const tabs = [
-        { key: "dashboard", label: "Dashboard", icon: Shield },
-        { key: "settings", label: "Settings", icon: Settings },
-        { key: "products", label: "Products", icon: Calendar },
+        { key: "dashboard", label: "Dashboard" },
+        { key: "settings", label: "Settings" },
+        { key: "products", label: "Products" },
     ];
 
     const [activeTab, setActiveTab] = useState(initialTab);

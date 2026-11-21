@@ -1,0 +1,6 @@
+import { Head, Link } from '@inertiajs/react';
+import { CheckCircle2 } from 'lucide-react';
+
+export default function OrderConfirmation({ order }: { order: { order_number: string; total_amount: number | string; customer_email: string | null } }) {
+    return <><Head title="Order confirmed" /><main className="flex min-h-screen items-center justify-center bg-slate-50 px-5 py-16 dark:bg-zinc-950"><div className="w-full max-w-xl rounded-3xl border bg-white p-8 text-center shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-12"><CheckCircle2 className="mx-auto size-16 text-emerald-600" /><p className="mt-6 text-sm font-semibold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-300">Order received</p><h1 className="mt-3 text-4xl font-semibold">Thank you for your order</h1><p className="mt-4 text-slate-600 dark:text-zinc-300">Your order number is <strong>{order.order_number}</strong>. We will send updates to {order.customer_email}.</p><p className="mt-6 text-2xl font-bold">{Number(order.total_amount).toLocaleString('en-IN', { style: 'currency', currency: 'INR' })}</p><Link href="/products" className="mt-8 inline-flex rounded-lg bg-blue-700 px-6 py-3 text-sm font-semibold text-white">Continue shopping</Link></div></main></>;
+}
