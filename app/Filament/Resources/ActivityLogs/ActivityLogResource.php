@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Filament\Resources\ActivityLogs;
+
+use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
+use App\Filament\Resources\ActivityLogs\Pages\ViewActivityLog;
+use App\Filament\Resources\ActivityLogs\Schemas\ActivityLogInfolist;
+use App\Filament\Resources\ActivityLogs\Tables\ActivityLogsTable;
+use App\Filament\Resources\Concerns\AuthorizesWithPermissions;
+use BackedEnum;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+use Spatie\Activitylog\Models\Activity;
+
+class ActivityLogResource extends Resource
+{
+    use AuthorizesWithPermissions;
+
+    protected static ?string $model = Activity::class;
+
+    protected static ?int $navigationSort = 90;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
+
+    protected static ?string $recordTitleAttribute = 'description';
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return ActivityLogInfolist::configure($schema);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return ActivityLogsTable::configure($table);
+    }
+
+    public static function getRelations(): array
+    {
+        return [];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListActivityLogs::route('/'),
+            'view' => ViewActivityLog::route('/{record}'),
+        ];
+    }
+}
