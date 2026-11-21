@@ -33,7 +33,7 @@ class OrderService
                 'payment_status' => PaymentStatus::Unpaid,
             ]);
 
-            $this->syncItems($order, $data['items'] ?? []);
+            $this->syncItems($order, $data['items'] ?? [], reserveStock: true);
 
             return $order->refresh()->load('items');
         });
@@ -74,6 +74,15 @@ class OrderService
                 ]);
             }
 
+            $newPaymentStatus = $data['payment_status'] ?? $order->payment_status;
+            $newPaymentStatus = $newPaymentStatus instanceof PaymentStatus
+                ? $newPaymentStatus
+                : PaymentStatus::tryFrom((string) $newPaymentStatus);
+
+            if ($newPaymentStatus === null) {
+                throw ValidationException::withMessages(['payment_status' => 'Invalid payment status.']);
+            }
+
             $order->fill([
                 'customer_name' => $data['customer_name'] ?? $order->customer_name,
                 'customer_email' => $data['customer_email'] ?? $order->customer_email,
@@ -83,7 +92,7 @@ class OrderService
                     ? max(0, (float) $data['shipping_amount'])
                     : $order->shipping_amount,
                 'status' => $newStatus,
-                'payment_status' => $data['payment_status'] ?? $order->payment_status,
+                'payment_status' => $newPaymentStatus,
             ])->save();
 
             $items = $data['items'] ?? $order->items
@@ -122,7 +131,7 @@ class OrderService
         );
     }
 
-    private function syncItems(Order $order, array $lines): void
+    private function syncItems(Order $order, array $lines, bool $reserveStock = false): void
     {
         if (empty($lines)) {
             throw ValidationException::withMessages([
@@ -159,7 +168,7 @@ class OrderService
 
         $stockChanges = [];
         $keepIds = [];
-        $commitsStock = $order->status->commitsStock();
+        $commitsStock = $reserveStock || $order->status->commitsStock();
 
         foreach ($lines as $line) {
             $productId = (int) $line['product_id'];
@@ -187,11 +196,11 @@ class OrderService
             }
 
             $committed = $commitsStock ? $quantity : 0;
-            $price = (float) ($base?->unit_price ?? $product->price);
+            $price = (float) ($base->unit_price ?? $product->price);
 
             $stockChanges[$productId] = ($stockChanges[$productId] ?? 0)
                 + $committed
-                - ($base?->committed_quantity ?? 0);
+                - ($base->committed_quantity ?? 0);
 
             if ($base) {
                 $keepIds[] = $base->id;
@@ -199,7 +208,7 @@ class OrderService
 
             $attributes = [
                 'product_id' => $productId,
-                'product_name' => $base?->product_name ?? $product->name,
+                'product_name' => $base->product_name ?? $product->name,
                 'unit_price' => $price,
                 'quantity' => $quantity,
                 'line_subtotal' => round($price * $quantity, 2),
@@ -231,6 +240,15 @@ class OrderService
 
             if ($change !== 0) {
                 $product->decrement('stock_quantity', $change);
+
+                activity('inventory')
+                    ->performedOn($product)
+                    ->withProperties([
+                        'order_number' => $order->order_number,
+                        'product_id' => $product->id,
+                        'stock_delta' => -$change,
+                    ])
+                    ->log('Inventory adjusted for order '.$order->order_number);
             }
         }
 
@@ -240,7 +258,7 @@ class OrderService
 
         $order->update([
             'subtotal' => $subtotal,
-            'total_amount' => $subtotal + $order->shipping_amount,
+            'total_amount' => (float) $subtotal + (float) $order->shipping_amount,
         ]);
     }
 
@@ -277,9 +295,9 @@ class OrderService
                 'number' => $order->order_number,
                 'status' => $order->status->getLabel(),
                 'payment_status' => $order->payment_status->getLabel(),
-                'subtotal' => number_format($order->subtotal, 2),
-                'shipping' => number_format($order->shipping_amount, 2),
-                'total' => number_format($order->total_amount, 2),
+                'subtotal' => number_format((float) $order->subtotal, 2),
+                'shipping' => number_format((float) $order->shipping_amount, 2),
+                'total' => number_format((float) $order->total_amount, 2),
                 'items' => $order->items
                     ->map(fn (OrderItem $item) => "{$item->product_name} x {$item->quantity}")
                     ->implode(', '),
