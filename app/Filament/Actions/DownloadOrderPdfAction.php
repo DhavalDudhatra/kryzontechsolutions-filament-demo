@@ -67,7 +67,7 @@ class DownloadOrderPdfAction extends Action
                         $candidate = realpath(public_path(ltrim($logoUrlPath, '/')));
 
                         if ($publicDirectory !== false && $candidate !== false
-                         && str_starts_with($candidate,$publicDirectory.DIRECTORY_SEPARATOR)
+                         && str_starts_with($candidate, $publicDirectory.DIRECTORY_SEPARATOR)
                          && is_file($candidate)
                          && is_readable($candidate)
                         ) {

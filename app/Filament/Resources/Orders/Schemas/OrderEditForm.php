@@ -74,7 +74,7 @@ class OrderEditForm
                                                     $product->id => self::label($product),
                                                 ])
                                                 ->all())
-                                            ->getOptionLabelUsing(fn ($value): ?string => (($product = Product::withTrashed()->find($value)) instanceof Product)
+                                            ->getOptionLabelUsing(fn ($value): ?string => (($product = self::productById($value)) instanceof Product)
                                                 ? self::label($product)
                                                 : null)
                                             ->disableOptionsWhenSelectedInSiblingRepeaterItems()
@@ -115,7 +115,7 @@ class OrderEditForm
                                             ->live(onBlur: true)
                                             ->rules(['required', 'integer', 'min:1'])
                                             ->maxValue(function (Get $get, ?Model $record): ?int {
-                                                $product = Product::withTrashed()->find($get('product_id'));
+                                                $product = self::productById($get('product_id'));
                                                 if (! $product instanceof Product) {
                                                     return null;
                                                 }
@@ -150,20 +150,24 @@ class OrderEditForm
 
                                 // FOr Order Summary View Components
                                 View::make('filament.orders.order-summary')
-                                    ->viewData(fn (Get $get): array => [
-                                        'itemsCount' => count($items = is_array($get('items')) ? $get('items') : []),
+                                    ->viewData(function (Get $get): array {
+                                        $items = is_array($get('items')) ? $get('items') : [];
+                                        $products = self::productsByIds(array_column($items, 'product_id'));
+                                        $total = 0.0;
 
-                                        'units' => (int) collect($items)->sum(
-                                            fn (array $item): int => (int) ($item['quantity'] ?? 0)
-                                        ),
+                                        foreach ($items as $item) {
+                                            $productId = (int) ($item['product_id'] ?? 0);
+                                            $total += (float) ($products[$productId]?->price ?? 0) * (int) ($item['quantity'] ?? 0);
+                                        }
 
-                                        'total' => (float) collect($items)->sum(
-                                            fn (array $item): float => (
-                                                (float) (Product::withTrashed()->find($item['product_id'] ?? null)?->price ?? 0)
-                                                * (int) ($item['quantity'] ?? 0)
-                                            )
-                                        ),
-                                    ])
+                                        return [
+                                            'itemsCount' => count($items),
+                                            'units' => (int) collect($items)->sum(
+                                                fn (array $item): int => (int) ($item['quantity'] ?? 0)
+                                            ),
+                                            'total' => $total,
+                                        ];
+                                    })
                                     ->columnSpanFull(),
                             ]),
 
@@ -226,6 +230,46 @@ class OrderEditForm
     public static function isLocked(?Model $record): bool
     {
         return $record instanceof Order && $record->status === OrderStatus::Cancelled;
+    }
+
+    /** @var array<int, Product|null> */
+    private static array $productsById = [];
+
+    private static function productById(mixed $id): ?Product
+    {
+        if (! is_numeric($id)) {
+            return null;
+        }
+
+        $key = (int) $id;
+        if (! array_key_exists($key, self::$productsById)) {
+            self::$productsById = array_replace(self::$productsById, self::productsByIds([$key]));
+        }
+
+        return self::$productsById[$key] ?? null;
+    }
+
+    /** @param array<int, mixed> $ids
+     * @return array<int, Product|null> */
+    private static function productsByIds(array $ids): array
+    {
+        $validIds = array_values(array_unique(array_filter(array_map(
+            static fn (mixed $id): int => (int) $id,
+            $ids,
+        ), static fn (int $id): bool => $id > 0)));
+
+        $missingIds = array_values(array_diff($validIds, array_keys(self::$productsById)));
+        if ($missingIds !== []) {
+            foreach ($missingIds as $id) {
+                self::$productsById[$id] = null;
+            }
+
+            foreach (Product::withTrashed()->whereIn('id', $missingIds)->get() as $product) {
+                self::$productsById[(int) $product->getKey()] = $product;
+            }
+        }
+
+        return array_intersect_key(self::$productsById, array_flip($validIds));
     }
 
     private static function money(float $amount): string

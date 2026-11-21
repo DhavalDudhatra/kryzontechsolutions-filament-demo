@@ -114,7 +114,7 @@ class OrderForm
                                         ])
                                         ->all())
 
-                                    ->getOptionLabelUsing(fn ($value): ?string => (($p = Product::withTrashed()->find($value)) instanceof Product) ? self::label($p) : null)
+                                    ->getOptionLabelUsing(fn ($value): ?string => (($p = self::productById($value)) instanceof Product) ? self::label($p) : null)
                                     ->disableOptionsWhenSelectedInSiblingRepeaterItems(),
 
                                 TextEntry::make('unit_price_text')
@@ -165,18 +165,24 @@ class OrderForm
 
                         // FOr Order Summary View Components
                         View::make('filament.orders.order-summary')
-                            ->viewData(fn (Get $get): array => [
-                                'itemsCount' => count($items = is_array($get('items')) ? $get('items') : []),
+                            ->viewData(function (Get $get): array {
+                                $items = is_array($get('items')) ? $get('items') : [];
+                                $products = self::productsByIds(array_column($items, 'product_id'));
+                                $total = 0.0;
 
-                                'units' => (int) collect($items)->sum(
-                                    fn (array $item): int => (int) ($item['quantity'] ?? 0)
-                                ),
+                                foreach ($items as $item) {
+                                    $productId = (int) ($item['product_id'] ?? 0);
+                                    $total += (float) ($products[$productId]?->price ?? 0) * (int) ($item['quantity'] ?? 0);
+                                }
 
-                                'total' => collect($items)->sum(
-                                    fn (array $item): float => (float) (self::productsByIds([$item['product_id'] ?? null])[(int) ($item['product_id'] ?? 0)]?->price ?? 0)
-                                        * (int) ($item['quantity'] ?? 0)
-                                ),
-                            ])
+                                return [
+                                    'itemsCount' => count($items),
+                                    'units' => (int) collect($items)->sum(
+                                        fn (array $item): int => (int) ($item['quantity'] ?? 0)
+                                    ),
+                                    'total' => $total,
+                                ];
+                            })
                             ->columnSpanFull(),
                     ]),
 
@@ -184,71 +190,9 @@ class OrderForm
                     ->icon(Heroicon::OutlinedCreditCard)
                     ->description('Payment details and final review')
                     ->schema([
-                        Section::make('Payment Method')
+                        Section::make('Payment')
+                            ->description('Payment details are recorded as status only. Connect a PCI-compliant provider before accepting online card payments.')
                             ->schema([
-                                Select::make('payment_type')
-                                    ->label('Payment Type')
-                                    ->options([
-                                        'cash' => 'Cash',
-                                        'card' => 'Credit/Debit Card',
-                                    ])
-                                    ->required()
-                                    ->default('cash')
-                                    ->native(false)
-                                    ->live(),
-                            ]),
-
-                        Section::make('Card Details')
-                            ->description('Enter your card information')
-                            ->columns(2)
-                            ->visible(fn (Get $get) => $get('payment_type') === 'card')
-                            ->schema([
-                                TextInput::make('card_number')
-                                    ->label('Card Number')
-                                    ->placeholder('XXXX XXXX XXXX XXXX')
-                                    ->numeric()
-                                    ->required()
-                                    ->maxLength(16)
-                                    ->minLength(13)
-                                    ->rules([
-                                        fn () => function (string $attribute, $value, \Closure $fail) {
-                                            $number = preg_replace('/\D/', '', $value);
-                                            $sum = 0;
-                                            $shouldDouble = false;
-                                            for ($i = strlen($number) - 1; $i >= 0; $i--) {
-                                                $digit = (int) $number[$i];
-                                                if ($shouldDouble) {
-                                                    if (($digit *= 2) > 9) {
-                                                        $digit -= 9;
-                                                    }
-                                                }
-                                                $sum += $digit;
-                                                $shouldDouble = ! $shouldDouble;
-                                            }
-                                            if ($sum % 10 !== 0) {
-                                                $fail('The card number provided is invalid.');
-                                            }
-                                        },
-                                    ]),
-
-                                TextInput::make('card_expiry')
-                                    ->label('Expiry Date')
-                                    ->placeholder('MM/YY')
-                                    ->required()
-                                    ->maxLength(5)
-                                    ->regex('/^(0[1-9]|1[0-2])\/\d{2}$/')
-                                    ->validationMessages([
-                                        'regex' => 'Expiry must be in MM/YY format.',
-                                    ]),
-
-                                TextInput::make('card_cvv')
-                                    ->label('CVV')
-                                    ->placeholder('123')
-                                    ->numeric()
-                                    ->required()
-                                    ->maxLength(3)
-                                    ->minLength(3),
-
                                 Select::make('payment_status')
                                     ->label('Payment Status')
                                     ->options(PaymentStatus::class)

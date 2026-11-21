@@ -11,7 +11,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Spatie\Permission\Models\Permission;
 
-
 class RoleInfolist
 {
     public static function configure(Schema $schema): Schema

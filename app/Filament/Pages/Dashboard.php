@@ -2,10 +2,14 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Resources\Orders\OrderResource;
+use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Resources\Products\Widgets\ProductsChart;
 use App\Filament\Widgets\ProductsStatusPieChart;
+use App\Filament\Widgets\RecentActivity;
 use App\Filament\Widgets\StatsOverview;
 use App\Support\DateFormats;
+use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Pages\Dashboard as BaseDashboard;
@@ -23,13 +27,37 @@ class Dashboard extends BaseDashboard
 {
     use HasFiltersForm;
 
-    protected static ?string $title = 'Overview';
+    protected static ?string $title = 'Dashboard';
 
-    protected ?string $subheading = 'Welcome back — here is your shop today. Pick a date range below to compare products and new users.';
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
+
+    protected ?string $subheading = "Welcome back! Here's what's happening in your shop today. Use the filters below to look at a different time period.";
 
     public function mount(): void
     {
         $this->filters = null;
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('viewStore')
+                ->label('View Store')
+                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                ->outlined()
+                ->color('gray')
+                ->url(url('/')),
+            Action::make('addProduct')
+                ->label('Add Product')
+                ->icon(Heroicon::OutlinedPlus)
+                ->color('primary')
+                ->url(ProductResource::getUrl('create')),
+            Action::make('viewOrders')
+                ->label('View Orders')
+                ->icon(Heroicon::OutlinedShoppingBag)
+                ->outlined()
+                ->url(OrderResource::getUrl()),
+        ];
     }
 
     public function filtersForm(Schema $schema): Schema
@@ -38,7 +66,7 @@ class Dashboard extends BaseDashboard
 
         return $schema->components([
             Section::make('Activity Filters')
-                ->description('Choose a date range. Leave both dates empty to view year-to-date activity.')
+                ->description('Show activity for a specific period. Leave both dates empty to see this year so far.')
                 ->icon(Heroicon::OutlinedFunnel)
                 ->iconSize(IconSize::Medium)
                 ->compact()
@@ -46,17 +74,19 @@ class Dashboard extends BaseDashboard
                 ->columns(3)
                 ->schema([
                     DatePicker::make('startDate')
-                        ->label('Start Date')
+                        ->label('From')
                         ->suffixIcon(Heroicon::OutlinedCalendarDays)
                         ->placeholder('Start date')
+                        ->helperText('First day of the period (optional)')
                         ->native(false)
                         ->displayFormat($dateTimeFormat)
                         ->maxDate(fn (Get $get) => $get('endDate') ?: now()),
 
                     DatePicker::make('endDate')
-                        ->label('End Date')
+                        ->label('To')
                         ->suffixIcon(Heroicon::OutlinedCalendarDays)
                         ->placeholder('End date')
+                        ->helperText('Last day of the period (optional)')
                         ->native(false)
                         ->displayFormat($dateTimeFormat)
                         ->minDate(fn (Get $get) => $get('startDate'))
@@ -64,13 +94,13 @@ class Dashboard extends BaseDashboard
 
                     Actions::make([
                         Action::make('search')
-                            ->label('Apply Filters')
+                            ->label('Show Results')
                             ->icon(Heroicon::OutlinedMagnifyingGlass)
                             ->size(Size::Small)
                             ->action(fn (Dashboard $livewire) => $livewire->applyFilters()),
 
                         Action::make('clearFilters')
-                            ->label('Clear Filters')
+                            ->label('Reset')
                             ->icon(Heroicon::OutlinedXMark)
                             ->color('gray')
                             ->outlined()
@@ -103,6 +133,7 @@ class Dashboard extends BaseDashboard
             StatsOverview::class,
             ProductsChart::class,
             ProductsStatusPieChart::class,
+            RecentActivity::class,
         ];
     }
 

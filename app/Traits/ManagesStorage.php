@@ -27,6 +27,15 @@ trait ManagesStorage
             return $fallback;
         }
 
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
+            return $path;
+        }
+
+        // Public-folder images (e.g. seeded catalogue assets) — storage:link is unreliable on this setup.
+        if (str_starts_with(ltrim(str_replace('\\', '/', $path), '/'), 'images/')) {
+            return asset(ltrim(str_replace('\\', '/', $path), '/'));
+        }
+
         // Absolute URL: email clients cannot load relative image paths.
         return Storage::exists($path) ? asset(Storage::url($path)) : $fallback;
     }

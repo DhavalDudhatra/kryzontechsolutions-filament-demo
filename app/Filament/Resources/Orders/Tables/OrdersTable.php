@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Orders\Tables;
 
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\Permission;
 use App\Filament\Actions\DownloadOrderPdfAction;
 use App\Filament\Resources\Orders\OrderResource;
 use App\Models\Order;
@@ -112,6 +113,7 @@ class OrdersTable
                     array_map(
                         fn (OrderStatus $status): Action => Action::make('status_'.$status->value)
                             ->label($status->getLabel())
+                            ->authorize(Permission::OrdersUpdate->value)
                             ->visible(fn (Order $record): bool => in_array(
                                 $status,
                                 $record->status->allowedTransitions(),

@@ -10,8 +10,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 
-
-
 class UserInfolist
 {
     public static function configure(Schema $schema): Schema

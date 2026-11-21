@@ -39,6 +39,54 @@ export default defineConfig({
         }),
     ],
 
+    optimizeDeps: {
+        include: [
+            "react",
+            "react-dom",
+            "react-dom/client",
+            "@inertiajs/react",
+            "lucide-react",
+            "sonner",
+        ],
+    },
+
+    build: {
+        rolldownOptions: {
+            output: {
+                codeSplitting: {
+                    groups: [
+                        {
+                            name: "react",
+                            test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                            priority: 20,
+                        },
+                        {
+                            name: "inertia",
+                            test: /node_modules[\\/]@inertiajs[\\/]/,
+                            priority: 15,
+                        },
+                        {
+                            name: "lucide",
+                            test: /node_modules[\\/]lucide-react[\\/]/,
+                            priority: 12,
+                        },
+                        {
+                            name: "radix",
+                            test: /node_modules[\\/]@radix-ui[\\/]/,
+                            priority: 10,
+                        },
+                        {
+                            name: "vendor",
+                            test: /node_modules[\\/]/,
+                            priority: 5,
+                            minSize: 20 * 1024,
+                        },
+                    ],
+                },
+            },
+        },
+    },
+
     server: {
         watch: {
             ignored: [
@@ -47,7 +95,12 @@ export default defineConfig({
                 "**/.cursor/**",
                 "**/.junie/**",
                 "**/vendor/**",
+                "**/storage/**",
+                "**/bootstrap/cache/**",
             ],
+        },
+        warmup: {
+            clientFiles: ["./resources/js/app.tsx"],
         },
     },
 });

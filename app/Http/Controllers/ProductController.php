@@ -15,21 +15,36 @@ class ProductController extends Controller
             ->latest()
             ->paginate(24, ['id', 'name', 'price', 'image', 'description', 'category_id'])
             ->through(function (Product $product): array {
-                return [
-                    'id' => $product->id,
-                    'name' => $product->name,
-                    'price' => $product->price,
-                    'description' => $product->description_text,
-                    'image' => $product->image
-                        ? asset('storage/'.$product->image)
-                        : null,
-                    'category' => $product->category?->name,
-                ];
+                return $this->present($product);
             });
 
         return Inertia::render('products/index', [
             'products' => $products,
             'default_no_image' => asset('images/no_images.jpeg'),
         ]);
+    }
+
+    public function show(Product $product): Response
+    {
+        abort_unless($product->is_active && ! $product->trashed(), 404);
+
+        return Inertia::render('products/show', [
+            'product' => $this->present($product->load('category:id,name')),
+            'default_no_image' => asset('images/no_images.jpeg'),
+        ]);
+    }
+
+    /** @return array<string, mixed> */
+    private function present(Product $product): array
+    {
+        return [
+            'id' => $product->id,
+            'name' => $product->name,
+            'price' => $product->price,
+            'description' => $product->description_text,
+            'image' => $product->image_url,
+            'category' => $product->category?->name,
+            'stock_quantity' => $product->stock_quantity,
+        ];
     }
 }

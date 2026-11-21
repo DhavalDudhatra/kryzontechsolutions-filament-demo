@@ -21,6 +21,47 @@ enum Permission: string
     case CategoriesUpdate = 'categories.update';
     case CategoriesDelete = 'categories.delete';
 
+    // Warehouses
+    case WarehousesView = 'warehouses.view';
+    case WarehousesCreate = 'warehouses.create';
+    case WarehousesUpdate = 'warehouses.update';
+    case WarehousesDelete = 'warehouses.delete';
+
+    // Stock movements
+    case StockMovementsView = 'stockMovements.view';
+    case StockMovementsCreate = 'stockMovements.create';
+
+    // Suppliers
+    case SuppliersView = 'suppliers.view';
+    case SuppliersCreate = 'suppliers.create';
+    case SuppliersUpdate = 'suppliers.update';
+    case SuppliersDelete = 'suppliers.delete';
+
+    // Purchase orders
+    case PurchaseOrdersView = 'purchaseOrders.view';
+    case PurchaseOrdersCreate = 'purchaseOrders.create';
+    case PurchaseOrdersUpdate = 'purchaseOrders.update';
+
+    // Customers
+    case CustomersView = 'customers.view';
+    case CustomersCreate = 'customers.create';
+    case CustomersUpdate = 'customers.update';
+    case CustomersDelete = 'customers.delete';
+
+    // Invoices
+    case InvoicesView = 'invoices.view';
+    case InvoicesCreate = 'invoices.create';
+
+    // Accounts
+    case AccountsView = 'accounts.view';
+    case AccountsCreate = 'accounts.create';
+    case AccountsUpdate = 'accounts.update';
+    case AccountsDelete = 'accounts.delete';
+
+    // Journal entries
+    case JournalEntriesView = 'journalEntries.view';
+    case JournalEntriesCreate = 'journalEntries.create';
+
     // Orders
     case OrdersView = 'orders.view';
     case OrdersCreate = 'orders.create';
@@ -53,6 +94,9 @@ enum Permission: string
 
     // Dashboard widgets
     case WidgetsProductsChart = 'widgets.productsChart';
+
+    // Activity log (read-only audit trail)
+    case ActivityLogsView = 'activities.view';
 
     // Application settings
     case SettingsManage = 'settings.manage';

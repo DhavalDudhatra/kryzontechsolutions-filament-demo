@@ -38,7 +38,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Throwable;
 
-
 class ProductsTable
 {
     public static function configure(Table $table): Table
@@ -61,14 +60,10 @@ class ProductsTable
             ->columns([
                 ImageColumn::make('image')
                     ->label('Image')
-                    ->disk('public')
+                    ->getStateUsing(fn (Product $record): ?string => $record->image_url)
                     ->imageSize(50)
                     ->square()
-                    ->defaultImageUrl(
-                        fn (Product $record): ?string => blank($record->image)
-                            ? asset('images/no_images.jpeg')
-                            : null,
-                    )
+                    ->defaultImageUrl(asset('images/no_images.jpeg'))
                     ->toggleable(),
 
                 TextColumn::make('name')
@@ -239,7 +234,6 @@ class ProductsTable
                 EditAction::make()
                     ->iconButton()
                     ->tooltip('Edit'),
-
                 DeleteAction::make()
                     ->iconButton()
                     ->tooltip('Delete'),

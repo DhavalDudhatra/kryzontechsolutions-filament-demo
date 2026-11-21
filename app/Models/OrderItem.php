@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * @property int $id
@@ -22,6 +24,13 @@ use Illuminate\Support\Carbon;
  */
 class OrderItem extends Model
 {
+    use LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logFillable()->useLogName('sales.order_items')->logOnlyDirty()->dontLogEmptyChanges();
+    }
+
     protected $fillable = [
         'order_id', 'product_id', 'product_name', 'unit_price', 'quantity', 'line_subtotal', 'committed_quantity',
     ];

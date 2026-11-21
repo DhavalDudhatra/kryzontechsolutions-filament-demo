@@ -25,7 +25,7 @@ class ProductInfolist
                         ->schema([
                             ImageEntry::make('image')
                                 ->label('Product Image')
-                                ->disk('public')
+                                ->getStateUsing(fn ($record): ?string => $record->image_url)
                                 ->defaultImageUrl(
                                     fn ($record): ?string => blank($record->image)
                                         ? asset('images/no_images.jpeg')
