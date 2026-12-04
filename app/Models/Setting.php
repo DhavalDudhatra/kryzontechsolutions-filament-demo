@@ -45,6 +45,6 @@ class Setting extends Model
     {
         $favicon = SettingsStore::all()['favicon'] ?? null;
 
-        return $this->getImageUrl($favicon, asset('favicon.ico'));
+        return $this->getImageUrl($favicon, asset('kryzonmart-favicon.svg'));
     }
 }

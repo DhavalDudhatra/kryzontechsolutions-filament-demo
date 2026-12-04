@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 
 class InvoicePayment extends Model
 {
-    protected $fillable = ['invoice_id', 'amount', 'method'];
+    protected $fillable = ['invoice_id', 'amount', 'method', 'idempotency_key'];
 
     protected $casts = ['amount' => 'decimal:2'];
 

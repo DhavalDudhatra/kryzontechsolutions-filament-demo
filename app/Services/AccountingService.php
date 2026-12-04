@@ -4,8 +4,11 @@ namespace App\Services;
 
 use App\Models\Account;
 use App\Models\JournalEntry;
+use App\Models\LegalEntity;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
@@ -28,10 +31,13 @@ class AccountingService
 
         return DB::transaction(function () use ($description, $lines, $reference): JournalEntry {
             $entry = JournalEntry::create([
-                'entry_number' => 'JE-'.now()->format('Ymd').'-'.str_pad((string) (JournalEntry::count() + 1), 4, '0', STR_PAD_LEFT),
+                'entry_number' => 'JE-'.now()->format('Ymd').'-'.Str::ulid(),
                 'description' => $description,
                 'reference_type' => $reference?->getMorphClass(),
                 'reference_id' => $reference?->getKey(),
+                'legal_entity_id' => $reference instanceof LegalEntity ? $reference->getKey() : null,
+                'posted_at' => now(),
+                'posted_by' => Auth::id(),
             ]);
 
             foreach ($lines as $line) {

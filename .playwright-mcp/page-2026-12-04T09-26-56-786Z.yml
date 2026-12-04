@@ -1,0 +1,227 @@
+- generic [ref=f3e2]:
+  - banner [ref=f3e3]:
+    - generic [ref=f3e5]:
+      - generic [ref=f3e6]: UPI & cash on delivery available
+      - generic [ref=f3e9]:
+        - link "Support" [ref=f3e10] [cursor=pointer]:
+          - /url: /support
+        - link "FAQs" [ref=f3e11] [cursor=pointer]:
+          - /url: /faqs
+    - generic [ref=f3e12]:
+      - link "KryzonMart home" [ref=f3e13] [cursor=pointer]:
+        - /url: /
+        - img "KryzonMart" [ref=f3e14]
+      - search [ref=f3e16]:
+        - generic [ref=f3e17]: Search in category
+        - combobox "Search in category" [ref=f3e18]:
+          - option "All" [selected]
+          - option "Fashion"
+          - option "Food & Beverage"
+          - option "Home & Living"
+          - option "Technology"
+          - option "Travel & Outdoor"
+        - generic [ref=f3e19]: Search products
+        - searchbox "Search products" [ref=f3e20]
+        - button "Search" [ref=f3e21] [cursor=pointer]
+      - generic [ref=f3e26]:
+        - link "Wishlist, 0 items" [ref=f3e27] [cursor=pointer]:
+          - /url: /account/wishlist
+        - button "Cart, 0 items" [ref=f3e30] [cursor=pointer]
+        - link "Sign in" [ref=f3e36] [cursor=pointer]:
+          - /url: /login
+    - navigation "Main navigation" [ref=f3e37]:
+      - generic [ref=f3e38]:
+        - button "Categories" [ref=f3e40] [cursor=pointer]
+        - link "New arrivals" [ref=f3e45] [cursor=pointer]:
+          - /url: /products?sort=newest
+        - link "Shop all" [ref=f3e46] [cursor=pointer]:
+          - /url: /products
+        - link "Support" [ref=f3e47] [cursor=pointer]:
+          - /url: /support
+        - link "Contact" [ref=f3e48] [cursor=pointer]:
+          - /url: /contact
+        - link "About" [ref=f3e49] [cursor=pointer]:
+          - /url: /about
+        - link "FAQs" [ref=f3e50] [cursor=pointer]:
+          - /url: /faqs
+  - main [ref=f3e52]:
+    - generic [ref=f3e54]:
+      - generic [ref=f3e55]:
+        - paragraph [ref=f3e56]: KryzonMart · everyday shopping
+        - heading "Good finds, for every day." [level=1] [ref=f3e57]:
+          - text: Good finds,
+          - generic [ref=f3e58]: for every day.
+        - paragraph [ref=f3e59]: Fashion, food, home and tech in one easy place. Browse useful things, see clear prices and shop at your pace.
+        - link "Browse all products" [ref=f3e60] [cursor=pointer]:
+          - /url: /products
+      - link "Compass Travel Organizer Just added Travel & Outdoor Compass Travel Organizer ₹1,199 See product" [ref=f3e63] [cursor=pointer]:
+        - /url: /products/20
+        - generic [ref=f3e64]:
+          - img "Compass Travel Organizer" [ref=f3e65]
+          - generic [ref=f3e66]: Just added
+        - generic [ref=f3e67]:
+          - paragraph [ref=f3e68]: Travel & Outdoor
+          - paragraph [ref=f3e69]: Compass Travel Organizer
+          - paragraph [ref=f3e70]: ₹1,199
+          - generic [ref=f3e71]: See product
+    - region "Shop by category" [ref=f3e74]:
+      - generic [ref=f3e75]:
+        - generic [ref=f3e76]:
+          - paragraph [ref=f3e77]: Find your aisle
+          - heading "Shop by category" [level=2] [ref=f3e78]
+        - link "View all" [ref=f3e79] [cursor=pointer]:
+          - /url: /products
+      - generic [ref=f3e82]:
+        - link [ref=f3e83] [cursor=pointer]:
+          - /url: /products?category=2
+          - generic [ref=f3e85]:
+            - paragraph [ref=f3e86]: Fashion
+            - paragraph [ref=f3e87]: 4 items
+        - link [ref=f3e88] [cursor=pointer]:
+          - /url: /products?category=4
+          - generic [ref=f3e90]:
+            - paragraph [ref=f3e91]: Food & Beverage
+            - paragraph [ref=f3e92]: 4 items
+        - link [ref=f3e93] [cursor=pointer]:
+          - /url: /products?category=3
+          - generic [ref=f3e95]:
+            - paragraph [ref=f3e96]: Home & Living
+            - paragraph [ref=f3e97]: 4 items
+        - link [ref=f3e98] [cursor=pointer]:
+          - /url: /products?category=1
+          - generic [ref=f3e100]:
+            - paragraph [ref=f3e101]: Technology
+            - paragraph [ref=f3e102]: 4 items
+        - link [ref=f3e103] [cursor=pointer]:
+          - /url: /products?category=5
+          - generic [ref=f3e105]:
+            - paragraph [ref=f3e106]: Travel & Outdoor
+            - paragraph [ref=f3e107]: 4 items
+    - region "More to discover" [ref=f3e108]:
+      - generic [ref=f3e109]:
+        - generic [ref=f3e110]:
+          - paragraph [ref=f3e111]: Take a look around
+          - heading "More to discover" [level=2] [ref=f3e112]
+        - link "All products" [ref=f3e113] [cursor=pointer]:
+          - /url: /products
+      - generic [ref=f3e116]:
+        - article [ref=f3e117]:
+          - link [ref=f3e118] [cursor=pointer]:
+            - /url: /products/19
+            - img "North Ridge Two-Person Tent" [ref=f3e119]
+          - generic [ref=f3e120]:
+            - paragraph [ref=f3e121]: Travel & Outdoor
+            - link "North Ridge Two-Person Tent" [ref=f3e122] [cursor=pointer]:
+              - /url: /products/19
+            - paragraph [ref=f3e123]: ₹8,499
+            - button "Add to cart" [ref=f3e124] [cursor=pointer]
+        - article [ref=f3e130]:
+          - link [ref=f3e131] [cursor=pointer]:
+            - /url: /products/18
+            - img "Summit Insulated Steel Bottle 750ml" [ref=f3e132]
+          - generic [ref=f3e133]:
+            - paragraph [ref=f3e134]: Travel & Outdoor
+            - link "Summit Insulated Steel Bottle 750ml" [ref=f3e135] [cursor=pointer]:
+              - /url: /products/18
+            - paragraph [ref=f3e136]: ₹999
+            - button "Add to cart" [ref=f3e137] [cursor=pointer]
+        - article [ref=f3e143]:
+          - link [ref=f3e144] [cursor=pointer]:
+            - /url: /products/17
+            - img "Trailhead 30L Daypack" [ref=f3e145]
+          - generic [ref=f3e146]:
+            - paragraph [ref=f3e147]: Travel & Outdoor
+            - link "Trailhead 30L Daypack" [ref=f3e148] [cursor=pointer]:
+              - /url: /products/17
+            - paragraph [ref=f3e149]: ₹3,499
+            - button "Add to cart" [ref=f3e150] [cursor=pointer]
+        - article [ref=f3e156]:
+          - link [ref=f3e157] [cursor=pointer]:
+            - /url: /products/15
+            - img "Organic Harvest Pantry Box" [ref=f3e158]
+          - generic [ref=f3e159]:
+            - paragraph [ref=f3e160]: Food & Beverage
+            - link "Organic Harvest Pantry Box" [ref=f3e161] [cursor=pointer]:
+              - /url: /products/15
+            - paragraph [ref=f3e162]: ₹1,499
+            - button "Add to cart" [ref=f3e163] [cursor=pointer]
+        - article [ref=f3e169]:
+          - link [ref=f3e170] [cursor=pointer]:
+            - /url: /products/16
+            - img "Artisan Sourdough Loaf" [ref=f3e171]
+          - generic [ref=f3e172]:
+            - paragraph [ref=f3e173]: Food & Beverage
+            - link "Artisan Sourdough Loaf" [ref=f3e174] [cursor=pointer]:
+              - /url: /products/16
+            - paragraph [ref=f3e175]: ₹249
+            - button "Add to cart" [ref=f3e176] [cursor=pointer]
+        - article [ref=f3e182]:
+          - link [ref=f3e183] [cursor=pointer]:
+            - /url: /products/14
+            - img "Citrus Sparkling Tonic" [ref=f3e184]
+          - generic [ref=f3e185]:
+            - paragraph [ref=f3e186]: Food & Beverage
+            - link "Citrus Sparkling Tonic" [ref=f3e187] [cursor=pointer]:
+              - /url: /products/14
+            - paragraph [ref=f3e188]: ₹499
+            - button "Add to cart" [ref=f3e189] [cursor=pointer]
+        - article [ref=f3e195]:
+          - link [ref=f3e196] [cursor=pointer]:
+            - /url: /products/13
+            - img "Roaster House Arabica Whole Beans" [ref=f3e197]
+          - generic [ref=f3e198]:
+            - paragraph [ref=f3e199]: Food & Beverage
+            - link "Roaster House Arabica Whole Beans" [ref=f3e200] [cursor=pointer]:
+              - /url: /products/13
+            - paragraph [ref=f3e201]: ₹899
+            - button "Add to cart" [ref=f3e202] [cursor=pointer]
+    - region "Shopping benefits" [ref=f3e208]:
+      - generic [ref=f3e209]:
+        - generic [ref=f3e217]:
+          - paragraph [ref=f3e218]: Delivery made clear
+          - paragraph [ref=f3e219]: Free over ₹500
+        - generic [ref=f3e225]:
+          - paragraph [ref=f3e226]: Easy returns
+          - paragraph [ref=f3e227]: 7-day return window
+        - generic [ref=f3e233]:
+          - paragraph [ref=f3e234]: Secure checkout
+          - paragraph [ref=f3e235]: Protected payment details
+  - contentinfo [ref=f3e236]:
+    - generic [ref=f3e237]:
+      - generic [ref=f3e238]:
+        - generic [ref=f3e239]:
+          - link "KryzonMart home" [ref=f3e240] [cursor=pointer]:
+            - /url: /
+            - img "KryzonMart" [ref=f3e241]
+          - paragraph [ref=f3e242]: Thoughtfully chosen essentials, with clear prices and dependable delivery.
+        - generic [ref=f3e243]:
+          - heading "Shop" [level=2] [ref=f3e244]
+          - navigation "Shop" [ref=f3e245]:
+            - link "Home" [ref=f3e246] [cursor=pointer]:
+              - /url: /
+            - link "Categories" [ref=f3e247] [cursor=pointer]:
+              - /url: /categories
+            - link "All products" [ref=f3e248] [cursor=pointer]:
+              - /url: /products
+            - link "New arrivals" [ref=f3e249] [cursor=pointer]:
+              - /url: /products?sort=newest
+        - generic [ref=f3e250]:
+          - heading "Help" [level=2] [ref=f3e251]
+          - navigation "Help" [ref=f3e252]:
+            - link "Contact us" [ref=f3e253] [cursor=pointer]:
+              - /url: /contact
+            - link "Customer service" [ref=f3e254] [cursor=pointer]:
+              - /url: /support
+            - link "FAQs" [ref=f3e255] [cursor=pointer]:
+              - /url: /faqs
+        - generic [ref=f3e256]:
+          - heading "Policies" [level=2] [ref=f3e257]
+          - navigation "Policies" [ref=f3e258]:
+            - link "Refund policy" [ref=f3e259] [cursor=pointer]:
+              - /url: /return-policy
+            - link "Terms of service" [ref=f3e260] [cursor=pointer]:
+              - /url: /terms-and-conditions
+            - link "Shipping policy" [ref=f3e261] [cursor=pointer]:
+              - /url: /shipping-policy
+      - paragraph [ref=f3e263]: © 2026 KryzonMart. All rights reserved.
+  - region "Notifications alt+T"

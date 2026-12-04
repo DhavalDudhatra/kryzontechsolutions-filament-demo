@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 48" width="180" height="48" role="img">
+  <title>KryzonMart</title>
+  <text x="8" y="33" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="0.02em" fill="#111827">Kryzon</text>
+  <text x="108" y="33" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="0.02em" fill="#D97706">Mart</text>
+  <circle cx="155" cy="15" r="4" fill="#D97706" opacity="0.85"/>
+</svg>

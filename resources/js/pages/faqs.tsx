@@ -1,7 +1,88 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
+import { ChevronDown, LifeBuoy } from 'lucide-react';
 
-const faqs = [['How do I place an order?', 'Open a product, select Continue to checkout, enter your delivery details, and submit the order.'], ['Can I change or cancel an order?', 'Contact support as soon as possible. The admin team can update an order while its status still allows changes.'], ['How are delivery charges calculated?', 'Delivery charges are shown during checkout before you submit the order.'], ['How can I track my order?', 'Use the order number from your confirmation email when contacting support.']];
+type Faq = {
+    category: string;
+    question: string;
+    answer: string;
+};
 
-export default function Faqs() {
-    return <><Head title="FAQs" /><main className="min-h-screen bg-slate-50 px-5 py-16 dark:bg-zinc-950 sm:px-8"><div className="mx-auto max-w-3xl"><p className="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-300">Customer help</p><h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950 dark:text-white">Frequently asked questions</h1><div className="mt-10 space-y-4">{faqs.map(([question, answer]) => <details key={question} className="rounded-2xl border bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"><summary className="cursor-pointer font-semibold">{question}</summary><p className="mt-3 leading-7 text-slate-600 dark:text-zinc-300">{answer}</p></details>)}</div></div></main></>;
+export default function Faqs({ faqs = [] }: { faqs?: Faq[] }) {
+    const categories = Array.from(new Set(faqs.map((faq) => faq.category)));
+
+    return (
+        <>
+            <Head title="FAQs" />
+            <main className="bg-background text-foreground">
+                <section className="border-b border-border bg-card">
+                    <div className="container-site py-8 sm:py-10">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">Customer help</p>
+                        <h1 className="mt-3 font-heading text-3xl font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">Frequently asked questions</h1>
+                        <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
+                            Answers about orders, delivery, returns, payments and your account. If you still need help, our support team is one message away.
+                        </p>
+                    </div>
+                </section>
+
+                <section className="container-site py-8 sm:py-10">
+                    {faqs.length === 0 ? (
+                        <div className="rounded-sm border border-border bg-card p-6 text-center sm:p-10">
+                            <LifeBuoy aria-hidden="true" className="mx-auto size-8 text-primary" />
+                            <h2 className="mt-4 font-heading text-lg font-semibold text-foreground">No questions published yet</h2>
+                            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
+                                Our support team can still help with an order, delivery or product question.
+                            </p>
+                            <Link href="/contact" className="mt-5 inline-flex h-10 items-center justify-center rounded-sm bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                                Contact support
+                            </Link>
+                        </div>
+                    ) : (
+                    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+                        <div className="space-y-8">
+                            {categories.map((category) => (
+                                <section key={category} aria-labelledby={`faq-${category}`}>
+                                    <div className="flex items-center gap-3">
+                                        <h2 id={`faq-${category}`} className="font-heading text-lg font-semibold text-foreground">
+                                            {category}
+                                        </h2>
+                                        <span className="h-px flex-1 bg-border" aria-hidden="true" />
+                                    </div>
+                                    <div className="mt-3 space-y-2">
+                                        {faqs
+                                            .filter((faq) => faq.category === category)
+                                            .map((faq) => (
+                                                <details key={faq.question} className="group rounded-sm border border-border bg-card">
+                                                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted/60">
+                                                        {faq.question}
+                                                        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition group-open:rotate-180" />
+                                                    </summary>
+                                                    <p className="border-t border-border px-4 py-3 text-sm leading-7 text-muted-foreground">{faq.answer}</p>
+                                                </details>
+                                            ))}
+                                    </div>
+                                </section>
+                            ))}
+                        </div>
+
+                        <aside className="rounded-sm border border-border bg-card p-5 lg:sticky lg:top-24">
+                            <span className="flex size-10 items-center justify-center rounded-sm border border-border bg-background text-primary">
+                                <LifeBuoy aria-hidden="true" className="size-5" />
+                            </span>
+                            <h2 className="mt-4 font-heading text-lg font-semibold text-foreground">Still need help?</h2>
+                            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                                Include your order number when contacting support so we can find the order quickly. Never send card numbers, passwords or one-time codes.
+                            </p>
+                            <Link
+                                href="/contact"
+                                className="mt-4 inline-flex h-10 items-center justify-center rounded-sm bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                            >
+                                Contact support
+                            </Link>
+                        </aside>
+                    </div>
+                    )}
+                </section>
+            </main>
+        </>
+    );
 }

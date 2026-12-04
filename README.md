@@ -59,6 +59,25 @@ No Sail? Run the same commands without the `vendor/bin/sail` prefix against a lo
 
 Open http://127.0.0.1:8000 — verify with `vendor/bin/sail ps` and `vendor/bin/sail logs -f`.
 
+## Docker / Artisan
+
+Run artisan only inside Docker; never run `config:cache` locally on Windows. A config cache generated on Windows bakes absolute `F:\...\storage\logs` paths into `bootstrap/cache/config.php`, which then breaks Monolog inside the container.
+
+Always run artisan as the `sail` user. `docker compose exec` defaults to `root`, which creates root-owned files the app cannot write:
+
+```bash
+docker compose exec -u sail laravel.test php artisan optimize:clear
+```
+
+If you already ran artisan as root and hit `Permission denied` or a cached Windows path, repair the writable directories once:
+
+```bash
+docker compose exec -T laravel.test sh -c 'chown -R sail:sail /var/www/html/storage /var/www/html/bootstrap/cache && chmod -R ug+rwX /var/www/html/storage /var/www/html/bootstrap/cache'
+docker compose exec -T -u sail laravel.test php artisan optimize:clear
+```
+
+Permanent fix: add an entrypoint script that runs the `chown`/`chmod` above before Sail's `/usr/local/bin/start-container` (Sail's entrypoint needs root for `usermod`/`gosu`, so do not set `user:` in `compose.yaml`).
+
 ## Configuration
 
 Key `.env` values (see `.env.example`):

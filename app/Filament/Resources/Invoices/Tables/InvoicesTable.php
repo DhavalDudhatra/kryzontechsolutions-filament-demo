@@ -12,12 +12,14 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class InvoicesTable
@@ -81,12 +83,13 @@ class InvoicesTable
             ->modalSubmitActionLabel('Record')
             ->visible(fn (Invoice $record): bool => (float) $record->balance_due > 0)
             ->schema([
+                Hidden::make('idempotency_key')->default(fn (): string => (string) Str::uuid()),
                 TextInput::make('amount')->label('Amount')->numeric()->required()->minValue(0.01)->prefix('Rs.'),
                 Select::make('method')->label('Method')->options(['upi' => 'UPI', 'card' => 'Card', 'cash' => 'Cash', 'bank' => 'Bank Transfer'])->default('upi')->required(),
             ])
             ->action(function (Invoice $record, array $data): void {
                 try {
-                    app(InvoiceService::class)->recordPayment($record, $data['amount'], $data['method']);
+                    app(InvoiceService::class)->recordPayment($record, $data['amount'], $data['method'], $data['idempotency_key'] ?? null);
                 } catch (InvalidArgumentException $e) {
                     throw ValidationException::withMessages(['amount' => $e->getMessage()]);
                 }

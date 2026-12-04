@@ -1,0 +1,5 @@
+<!-- KryzonMart Logo Option 1: Wordmark + small dot -->
+<!-- Use with: <svg className="h-6 w-auto" fill="currentColor" ...> -->
+<svg xmlns="http://www.w3.org/2000" viewBox="0 0 120 30" aria-hidden="true">
+  <path d="M2 6h4l6 18h14l6-18h4v-4h-4zM10 22h2l4-10h6l4 10h2v-4h-2zM52 2h4l6 16h14l6-16h4v-4h-4zM44 2h4l6 14h10l6-14h4v-4h-4zM4 8h2l3 10h8l3-10h2V8zM98 8h2l3 10h8l3-10h2V8zM54 2h2l3 12h6l3-12h2V2zM6 14h4l6 14h10l6-14h4v-4h-4zM58 14h4l6 14h10l6-14h4v-4h-4z"/>
+</svg>

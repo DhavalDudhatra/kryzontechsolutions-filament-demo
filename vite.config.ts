@@ -1,11 +1,11 @@
 import inertia from "@inertiajs/vite";
-import { wayfinder } from "@laravel/vite-plugin-wayfinder";
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import laravel from "laravel-vite-plugin";
 import { bunny } from "laravel-vite-plugin/fonts";
 import { defineConfig } from "vite";
+import { fileURLToPath } from "node:url";
 
 export default defineConfig({
     plugins: [
@@ -17,8 +17,12 @@ export default defineConfig({
             ],
             refresh: true,
             fonts: [
-                bunny("Instrument Sans", {
-                    weights: [400, 500, 600],
+                bunny("Plus Jakarta Sans", {
+                    weights: [400, 500, 600, 700],
+                    preload: false,
+                }),
+                bunny("Inter", {
+                    weights: [400, 500, 600, 700],
                     preload: false,
                 }),
             ],
@@ -34,10 +38,13 @@ export default defineConfig({
 
         tailwindcss(),
 
-        wayfinder({
-            formVariants: true,
-        }),
     ],
+
+    resolve: {
+        alias: {
+            '@': fileURLToPath(new URL("./resources/js", import.meta.url)),
+        },
+    },
 
     optimizeDeps: {
         include: [

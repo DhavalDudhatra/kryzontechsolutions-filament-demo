@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categories\Tables;
 
+use App\Filament\Support\FileUploadConfig;
 use App\Models\Category;
 use App\Support\DateFormats;
 use Filament\Actions\BulkActionGroup;
@@ -14,11 +15,13 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
@@ -33,6 +36,14 @@ class CategoriesTable
 
         return $table
             ->columns([
+                ImageColumn::make('image')
+                    ->label('Image')
+                    ->getStateUsing(fn (Category $record): ?string => $record->image_url)
+                    ->imageSize(50)
+                    ->square()
+                    ->defaultImageUrl(asset('images/no_images.jpeg'))
+                    ->toggleable(),
+
                 TextColumn::make('name')
                     ->label('Category Name')
                     ->searchable()
@@ -101,6 +112,9 @@ class CategoriesTable
                 ->required()
                 ->maxLength(255),
 
+            FileUploadConfig::image('image', 'Category Image', 'categories', 'Recommended: 600x400px. JPG, PNG or WebP.')
+                ->columnSpanFull(),
+
             Toggle::make('is_active')
                 ->label('Active')
                 ->default(true)
@@ -143,6 +157,12 @@ class CategoriesTable
                             ->label('Category Name')
                             ->placeholder('N/A')
                             ->weight('bold'),
+
+                        ImageEntry::make('image_url')
+                            ->label('Image')
+                            ->imageSize(120)
+                            ->placeholder('No image')
+                            ->columnSpanFull(),
 
                         IconEntry::make('is_active')
                             ->label('Status')

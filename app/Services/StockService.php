@@ -21,7 +21,11 @@ class StockService
     {
         $this->assertPositive($quantity);
 
-        return $this->record(StockMovementType::In, $product, $warehouse, $quantity, $reference, $referenceId, $notes);
+        return DB::transaction(function () use ($product, $warehouse, $quantity, $reference, $referenceId, $notes): StockMovement {
+            $this->lockProduct($product);
+
+            return $this->record(StockMovementType::In, $product, $warehouse, $quantity, $reference, $referenceId, $notes);
+        });
     }
 
     public function recordOut(Product $product, Warehouse $warehouse, int $quantity, ?Model $reference = null, ?int $referenceId = null, ?string $notes = null): StockMovement
@@ -29,6 +33,8 @@ class StockService
         $this->assertPositive($quantity);
 
         return DB::transaction(function () use ($product, $warehouse, $quantity, $reference, $referenceId, $notes): StockMovement {
+            $this->lockProduct($product);
+
             $available = $this->balance($product, $warehouse, lock: true);
 
             if ($quantity > $available) {
@@ -47,6 +53,8 @@ class StockService
         }
 
         return DB::transaction(function () use ($product, $warehouse, $quantity, $notes): StockMovement {
+            $this->lockProduct($product);
+
             if ($this->balance($product, $warehouse, lock: true) + $quantity < 0) {
                 throw new InsufficientStockException("Adjustment would drive stock below zero for product {$product->id} in warehouse {$warehouse->id}.");
             }
@@ -64,6 +72,11 @@ class StockService
         }
 
         return (int) $query->selectRaw("COALESCE(SUM(CASE WHEN type = 'out' THEN -quantity ELSE quantity END), 0) as balance")->value('balance');
+    }
+
+    private function lockProduct(Product $product): void
+    {
+        Product::query()->whereKey($product->getKey())->lockForUpdate()->firstOrFail();
     }
 
     private function record(StockMovementType $type, Product $product, Warehouse $warehouse, int $quantity, ?Model $reference, ?int $referenceId, ?string $notes): StockMovement

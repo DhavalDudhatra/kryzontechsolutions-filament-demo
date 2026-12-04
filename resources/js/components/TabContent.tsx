@@ -15,7 +15,7 @@ export function TabContent({ tabKey, title, meta, loader, fallback }: TabContent
     // Set page title and meta for each tab
     return (
         <Suspense fallback={fallback}>
-            <Head title={title ? `${title} | KryzonTechSolutions` : "KryzonTechSolutions"}>
+            <Head title={title ? `${title} | KryzonMart` : "KryzonMart"}>
                 {meta && <meta name="description" content={meta.description} />}
             </Head>
             

@@ -56,10 +56,12 @@ class ProductExporter extends Exporter
      * Direct Excel download (use this from a button).
      * It writes the file row by row.
      */
+    /**
+     * @param  Builder<Product>  $query
+     */
     public static function download(Builder $query, string $fileName = 'products.xlsx'): StreamedResponse
     {
         return response()->streamDownload(function () use ($query): void {
-
             // Step 1: set the width of each column.
             $options = new Options;
             $widths = [7, 30, 20, 12, 10, 12, 60, 50, 16, 60]; // 10 widths matching header row
@@ -97,15 +99,15 @@ class ProductExporter extends Exporter
             foreach ($query->with('category')->lazyById(1000) as $product) {
                 $writer->addRow(Row::fromValues([
                     $number,
-                    $product->name,
-                    $product->category?->id,
-                    $product->category?->name,
-                    $product->price,
-                    $product->stock_quantity,
-                    $product->is_active ? 'Active' : 'Inactive',
-                    strip_tags((string) $product->description),
-                    $product->image ? asset('storage/'.$product->image) : null, // ensure consistent disk usage
-                    $product->created_at?->format(DateFormats::date()),
+                    $product->getAttribute('name'),
+                    $product->category?->getAttribute('id'),
+                    $product->category?->getAttribute('name'),
+                    $product->getAttribute('price'),
+                    $product->getAttribute('stock_quantity'),
+                    $product->getAttribute('is_active') ? 'Active' : 'Inactive',
+                    strip_tags((string) $product->getAttribute('description')),
+                    $product->getAttribute('image') ? asset('storage/'.$product->getAttribute('image')) : null,
+                    $product->getAttribute('created_at')?->format(DateFormats::date()),
                 ]));
 
                 $number++;

@@ -8,10 +8,8 @@ use App\Filament\Resources\JournalEntries\Pages\ViewJournalEntry;
 use App\Filament\Resources\JournalEntries\Schemas\JournalEntryInfolist;
 use App\Filament\Resources\JournalEntries\Tables\JournalEntriesTable;
 use App\Models\JournalEntry;
-use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -21,9 +19,11 @@ class JournalEntryResource extends Resource
 
     protected static ?string $model = JournalEntry::class;
 
-    protected static ?int $navigationSort = 10;
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-book-open';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
+    protected static string|\UnitEnum|null $navigationGroup = 'Finance';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $recordTitleAttribute = 'entry_number';
 

@@ -1,0 +1,6 @@
+<!-- KryzonMart White Logo Version (Option 2: Wordmark + basket) -->
+<!-- Use on dark backgrounds: set fill="currentColor" and color="white" or fill="#fff" -->
+<svg xmlns="http://www.w3.org/2000" viewBox="0 0 120 30" aria-hidden="true" style="fill: #fff;">
+  <path d="M2 6h4l6 18h14l6-18h4v-4h-4zM12 10h4l2 8h6l2-8h4v-4h-4zM22 6h6l3 10h4l3-10h6v-2h-6zM38 6h6l3 10h4l3-10h6v-2h-6zM54 6h6l3 10h4l3-10h6v-2h-6zM70 6h6l3 10h4l3-10h6v-2h-6zM86 6h6l3 10h4l3-10h6v-2h-6zM102 6h6l3 10h4l3-10h6v-2h-6z"/>
+  <path d="M30 2h6l3 10h4l3-10h6V2zM46 2h6l3 10h4l3-10h6V2zM62 2h6l3 10h4l3-10h6V2zM78 2h6l3 10h4l3-10h6V2z"/>
+</svg>

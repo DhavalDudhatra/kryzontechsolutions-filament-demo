@@ -20,9 +20,14 @@
                         class="size-6 shrink-0 text-primary-600 dark:text-primary-400"
                     />
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ $activity['description'] }}</p>
+                        <a href="{{ $activity['url'] }}" class="block truncate text-sm font-medium text-gray-900 hover:text-primary-600 dark:text-white dark:hover:text-primary-400">
+                            {{ $activity['description'] }}
+                        </a>
                         <p class="text-xs text-gray-500 dark:text-gray-400">
                             {{ $activity['who'] }} &middot; {{ $activity['when'] }}
+                            @if (filled($activity['subject']))
+                                &middot; {{ $activity['subject'] }}
+                            @endif
                         </p>
                     </div>
                     <x-filament::badge :color="match($activity['event']) {

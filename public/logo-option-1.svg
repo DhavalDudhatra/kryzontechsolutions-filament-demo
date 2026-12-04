@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 40" width="236" height="40" role="img" aria-labelledby="title">
+  <title id="title">KryzonMart — monogram</title>
+  <g fill="none" stroke="#123247" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 8v24"/>
+    <path d="M20 8 9 20l11 12"/>
+  </g>
+  <text x="36" y="28" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="600" letter-spacing="-0.5" fill="#123247">KryzonMart</text>
+</svg>

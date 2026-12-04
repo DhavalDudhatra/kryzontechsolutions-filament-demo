@@ -14,7 +14,24 @@ use Spatie\Activitylog\Support\LogOptions;
 
 /**
  * Product model with image storage, category relation, and soft deletes.
+ * Extended for Phase 02: brand support, status/approval, SKU, barcode, and translations.
  *
+ * @property int|string|null $id
+ * @property int|string|null $category_id
+ * @property int|string|null $brand_id
+ * @property string $name
+ * @property string $slug
+ * @property string $sku
+ * @property string $barcode
+ * @property string $color
+ * @property string|null $description
+ * @property string|null $image
+ * @property string $status
+ * @property bool $is_active
+ * @property bool $is_approved
+ * @property int|string $price
+ * @property int $stock_quantity
+ * @property int $low_stock_threshold
  * @property int|string|null $created_by
  * @property string $description_text
  */
@@ -28,14 +45,37 @@ class Product extends Model
         return LogOptions::defaults()->logFillable()->useLogName('catalogue.products')->logOnlyDirty()->dontLogEmptyChanges();
     }
 
-    protected $fillable = ['name', 'price', 'is_active', 'image', 'description', 'category_id', 'stock_quantity',
-        'low_stock_threshold', ];
+    protected $fillable = [
+        'name',
+        'price',
+        'is_active',
+        'image',
+        'description',
+        'category_id',
+        'brand_id',
+        'sku',
+        'barcode',
+        'is_approved',
+        'status',
+        'stock_quantity',
+        'low_stock_threshold',
+        'merchant_id',
+        'is_sold_by_merchant',
+        'tax_classification',
+        'start_at',
+        'end_at',
+    ];
 
     protected $casts = [
         'price' => 'decimal:2',
         'is_active' => 'boolean',
+        'is_approved' => 'boolean',
+        'is_sold_by_merchant' => 'boolean',
+        'status' => 'string',
         'stock_quantity' => 'integer',
         'low_stock_threshold' => 'integer',
+        'start_at' => 'datetime',
+        'end_at' => 'datetime',
     ];
 
     protected static function booted(): void
@@ -65,6 +105,51 @@ class Product extends Model
     {
         return $this->belongsTo(Category::class);
     }
+
+    // BelongsTo relationship to the product's brand.
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class, 'brand_id');
+    }
+
+    // HasMany relationship to product images.
+    public function images(): HasMany
+    {
+        return $this->hasMany(ProductImage::class);
+    }
+
+    // BelongsTo relationship to the merchant.
+    public function merchant(): BelongsTo
+    {
+        return $this->belongsTo(Merchant::class, 'merchant_id');
+    }
+
+    // HasMany relationship to product variants.
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    // HasMany relationship to product translations.
+    public function translations(): HasMany
+    {
+        return $this->hasMany(ProductTranslation::class);
+    }
+
+    // HasMany relationship to product specifications.
+    public function specifications(): HasMany
+    {
+        return $this->hasMany(ProductSpecification::class);
+    }
+
+    // HasMany relationship to merchant products/listings.
+    public function merchantProducts(): HasMany
+    {
+        return $this->hasMany(MerchantProduct::class);
+    }
+
+    // HasMany relationship to product attribute values (indirect via specifications).
+    // Note: attribute values are accessed through the attribute relationship.
 
     // BelongsTo relationship to the user who created this product.
     public function createdBy(): BelongsTo

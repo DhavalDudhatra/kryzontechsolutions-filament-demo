@@ -20,12 +20,19 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
         $settings = SettingsStore::all();
+        $session = $request->hasSession() ? $request->session() : null;
 
         return [
             ...parent::share($request),
             'name' => config('app.name'),
             'auth' => [
                 'user' => $user ? ['id' => $user->id, 'name' => $user->name, 'email' => $user->email] : null,
+            ],
+            'wishlistCount' => $user ? $user->wishlistItems()->count() : 0,
+            'flash' => [
+                'success' => $session?->get('success'),
+                'error' => $session?->get('error'),
+                'toast' => $session?->get('toast'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'logo' => [
@@ -35,7 +42,11 @@ class HandleInertiaRequests extends Middleware
             'settings' => [
                 'primary_color' => $settings['primary_color'] ?? '#4f46e5',
                 'default_no_image' => $settings['default_no_image'] ?? asset('images/no_images.jpeg'),
-                'favicon' => config('app.favicon', asset('favicon.ico')),
+                'favicon' => (new Setting)->faviconUrl() ?? asset('kryzonmart-favicon.svg'),
+            ],
+            'shipping' => [
+                'free_threshold' => (float) (SettingsStore::get('free_shipping_threshold', '500') ?? 500),
+                'fee' => (float) (SettingsStore::get('shipping_fee', '49') ?? 49),
             ],
         ];
     }

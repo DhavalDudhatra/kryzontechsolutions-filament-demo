@@ -1,0 +1,18 @@
+<!-- Logo Option 1: Wordmark + small dot (representing price/value) -->
+<svg xmlns="http://www.w3.org/2000" width="120" height="30" viewBox="0 0 120 30" aria-hidden="true">
+  <path fill="currentColor" d="M2 6h4l6 18h14l6-18h4v-4h-4zM10 22h2l4-10h6l4 10h2v-4h-2zM52 2h4l6 16h14l6-16h4v-4h-4zM44 2h4l6 14h10l6-14h4v-4h-4zM4 8h2l3 10h8l3-10h2V8zM98 8h2l3 10h8l3-10h2V8zM54 2h2l3 12h6l3-12h2V2zM6 14h4l6 14h10l6-14h4v-4h-4zM58 14h4l6 14h10l6-14h4v-4h-4z"/>
+</svg>
+
+<!-- Logo Option 2: Wordmark + small basket (representing shopping) -->
+<svg xmlns="http://www.w3.org/2000" width="120" height="30" viewBox="0 0 120 30" aria-hidden="true">
+  <path fill="currentColor" d="M2 6h4l6 18h14l6-18h4v-4h-4zM12 10h4l2 8h6l2-8h4v-4h-4zM22 6h6l3 10h4l3-10h6v-2h-6zM38 6h6l3 10h4l3-10h6v-2h-6zM54 6h6l3 10h4l3-10h6v-2h-6zM70 6h6l3 10h4l3-10h6v-2h-6zM86 6h6l3 10h4l3-10h6v-2h-6zM102 6h6l3 10h4l3-10h6v-2h-6z"/>
+  <path fill="currentColor" d="M30 2h6l3 10h4l3-10h6V2zM46 2h6l3 10h4l3-10h6V2zM62 2h6l3 10h4l3-10h6V2zM78 2h6l3 10h4l3-10h6V2z"/>
+</svg>
+
+<!-- Logo Option 3: Wordmark + small spindle/needle (representing textiles) -->
+<svg xmlns="http://www.w3.org/2000" width="120" height="30" viewBox="0 0 120 30" aria-hidden="true">
+  <path fill="currentColor" d="M2 6h4l6 18h14l6-18h4v-4h-4zM14 6h2l3 12h4l3-12h2V6zM22 6h2l3 12h4l3-12h2V6zM30 6h2l3 12h4l3-12h2V6zM38 6h2l3 12h4l3-12h2V6zM46 6h2l3 12h4l3-12h2V6zM54 6h2l3 12h4l3-12h2V6zM62 6h2l3 12h4l3-12h2V6zM70 6h2l3 12h4l3-12h2V6zM78 6h2l3 12h4l3-12h2V6zM86 6h2l3 12h4l3-12h2V6zM94 6h2l3 12h4l3-12h2V6z"/>
+  <circle fill="currentColor" cx="50" cy="16" r="2"/>
+  <circle fill="currentColor" cx="62" cy="16" r="2"/>
+  <circle fill="currentColor" cx="74" cy="16" r="2"/>
+</svg>

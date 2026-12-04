@@ -9,7 +9,6 @@ use App\Filament\Widgets\ProductsStatusPieChart;
 use App\Filament\Widgets\RecentActivity;
 use App\Filament\Widgets\StatsOverview;
 use App\Support\DateFormats;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Pages\Dashboard as BaseDashboard;
@@ -29,7 +28,7 @@ class Dashboard extends BaseDashboard
 
     protected static ?string $title = 'Dashboard';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-squares-2x2';
 
     protected ?string $subheading = "Welcome back! Here's what's happening in your shop today. Use the filters below to look at a different time period.";
 

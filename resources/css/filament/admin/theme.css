@@ -61,12 +61,12 @@ html {
    SIDEBAR
 ================================================================ */
 .fi-sidebar {
-    border-right: 1px solid rgb(229 231 235 / 80%);
-    background-color: #fff;
+    border-right: 1px solid var(--fu-border);
+    background-color: #ffffff;
 
     .dark & {
-        border-right-color: rgb(255 255 255 / 8%);
-        background-color: #111827;
+        border-right-color: var(--fu-border);
+        background-color: var(--fu-surface);
     }
 }
 
@@ -104,11 +104,30 @@ html {
 .fi-sidebar-item-btn:focus-visible {
     outline: 2px solid var(--fu-accent);
     outline-offset: 2px;
+    outline-style: solid;
+}
+
+.fi-sidebar-group-btn {
+    min-height: 2.25rem;
+    padding-inline: 0.75rem;
+    color: var(--fu-text-muted);
+}
+
+.fi-sidebar-group-btn:hover,
+.fi-sidebar-group-btn:focus-within {
+    color: var(--fu-text);
+}
+
+.fi-sidebar-group-collapse-btn:focus-visible,
+.fi-topbar button:focus-visible,
+.fi-topbar a:focus-visible {
+    outline: 2px solid var(--fu-accent);
+    outline-offset: 2px;
 }
 
 /* Keep icons secondary until the item is active or hovered. */
 .fi-sidebar-item-icon {
-    @apply text-gray-400 transition-colors duration-150 dark:text-gray-500;
+    @apply size-5 text-gray-500 transition-colors duration-150;
 }
 
 /* Active navigation item state. */
@@ -153,8 +172,23 @@ html {
    TOPBAR AND PAGE HEADER
 ================================================================ */
 .fi-topbar {
-    @apply border-b border-gray-200/80 bg-white/80 backdrop-blur;
-    @apply dark:border-white/10 dark:bg-gray-900/80;
+    @apply border-b border-gray-200 bg-white;
+}
+
+.fi-main-ctn {
+    background: #f6f6f4;
+}
+
+.fi-sidebar-group-btn .fi-sidebar-group-icon {
+    color: var(--fu-accent-strong);
+}
+
+.fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: #374151;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label {
+    color: #0f3d2e;
 }
 
 /* Section headings share the project heading type scale. */
@@ -170,6 +204,14 @@ html {
 /* Page heading emphasis. */
 .fi-header-heading {
     @apply font-bold tracking-tight;
+}
+
+.fi-main {
+    min-width: 0;
+}
+
+.fi-page-content {
+    min-width: 0;
 }
 
 /* ================================================================
@@ -189,6 +231,20 @@ html {
 
 .fi-page .fi-section-header {
     @apply pb-4;
+}
+
+.fi-ta-content,
+.fi-ta-ctn {
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.fi-ta-table {
+    min-width: 42rem;
+}
+
+.fi-fo-component-ctn {
+    min-width: 0;
 }
 
 .fi-fo-field-label {
@@ -382,6 +438,8 @@ html {
 
 /* Floating panels. */
 .fi-dropdown-panel {
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-border);
     border-radius: var(--ui-radius-control);
     box-shadow:
         0 0 0 1px var(--ui-ring),
@@ -1130,8 +1188,25 @@ html {
 }
 
 @media (max-width: 768px) {
+    .fi-sidebar {
+        width: min(18rem, 88vw);
+    }
+
     .fi-page {
         gap: 1rem;
+    }
+
+    .fi-header {
+        gap: 0.75rem;
+    }
+
+    .fi-header-heading {
+        font-size: 1.25rem;
+        line-height: 1.35;
+    }
+
+    .fi-page .fi-section {
+        border-radius: 0.75rem;
     }
 
     .fi-sidebar-item-btn {

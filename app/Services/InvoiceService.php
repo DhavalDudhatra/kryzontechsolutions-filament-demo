@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
@@ -16,13 +17,15 @@ class InvoiceService
 {
     public function generateFromOrder(Order $order, ?Customer $customer = null): Invoice
     {
-        if ($order->invoice()->exists()) {
-            throw new InvalidArgumentException("Order {$order->order_number} already has an invoice.");
-        }
-
         return DB::transaction(function () use ($order, $customer): Invoice {
+            $order = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($order->invoice()->exists()) {
+                throw new InvalidArgumentException("Order {$order->order_number} already has an invoice.");
+            }
+
             $invoice = Invoice::create([
-                'invoice_number' => 'INV-'.now()->format('Ymd').'-'.str_pad((string) (Invoice::count() + 1), 4, '0', STR_PAD_LEFT),
+                'invoice_number' => 'INV-'.now()->format('Ymd').'-'.Str::ulid(),
                 'order_id' => $order->id,
                 'customer_id' => $customer?->id,
                 'status' => Invoice::STATUS_ISSUED,
@@ -46,12 +49,17 @@ class InvoiceService
         });
     }
 
-    public function recordPayment(Invoice $invoice, float|int|string $amount, string $method = 'upi'): void
+    public function recordPayment(Invoice $invoice, float|int|string $amount, string $method = 'upi', ?string $idempotencyKey = null): void
     {
         $amount = (float) $amount;
+        $idempotencyKey = filled($idempotencyKey) ? (string) $idempotencyKey : null;
 
-        DB::transaction(function () use ($invoice, $amount, $method): void {
+        DB::transaction(function () use ($invoice, $amount, $method, $idempotencyKey): void {
             $invoice = $invoice->lockForUpdate()->findOrFail($invoice->id);
+
+            if ($idempotencyKey !== null && $invoice->payments()->where('idempotency_key', $idempotencyKey)->exists()) {
+                return;
+            }
 
             if ($amount <= 0) {
                 throw new InvalidArgumentException('Payment amount must be positive.');
@@ -61,7 +69,11 @@ class InvoiceService
                 throw new InvalidArgumentException("Payment {$amount} exceeds balance due {$invoice->balance_due}.");
             }
 
-            $payment = $invoice->payments()->create(['amount' => $amount, 'method' => $method]);
+            $payment = $invoice->payments()->create([
+                'amount' => $amount,
+                'method' => $method,
+                'idempotency_key' => $idempotencyKey,
+            ]);
 
             $cash = AccountingService::findByCode('1000');
             $ar = AccountingService::findByCode('1100');

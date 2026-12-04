@@ -17,10 +17,12 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property int $quantity
  * @property float|string $line_subtotal
  * @property int $committed_quantity
+ * @property int $shipped_quantity
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Order $order
  * @property-read Product $product
+ * @property-read Collection<int, ShipmentItem> $shipment_items
  */
 class OrderItem extends Model
 {
@@ -32,7 +34,7 @@ class OrderItem extends Model
     }
 
     protected $fillable = [
-        'order_id', 'product_id', 'product_name', 'unit_price', 'quantity', 'line_subtotal', 'committed_quantity',
+        'order_id', 'product_id', 'product_name', 'unit_price', 'quantity', 'line_subtotal', 'committed_quantity', 'shipped_quantity',
     ];
 
     protected function casts(): array
@@ -42,7 +44,14 @@ class OrderItem extends Model
             'line_subtotal' => 'decimal:2',
             'quantity' => 'integer',
             'committed_quantity' => 'integer',
+            'shipped_quantity' => 'integer',
         ];
+    }
+
+    /** @return HasMany<ShipmentItem, $this> */
+    public function shipmentItems(): HasMany
+    {
+        return $this->hasMany(ShipmentItem::class, 'order_item_id');
     }
 
     /** @return BelongsTo<Order, $this> */

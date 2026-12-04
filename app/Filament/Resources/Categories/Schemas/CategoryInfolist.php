@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Categories\Schemas;
 
 use App\Support\DateFormats;
 use Filament\Infolists\Components\IconEntry;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -27,6 +28,12 @@ class CategoryInfolist
                                 ->label('Category Name')
                                 ->placeholder('N/A')
                                 ->weight('bold'),
+
+                            ImageEntry::make('image_url')
+                                ->label('Image')
+                                ->imageSize(120)
+                                ->placeholder('No image')
+                                ->columnSpanFull(),
 
                             IconEntry::make('is_active')
                                 ->label('Status')

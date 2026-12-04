@@ -18,8 +18,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use RuntimeException;
 use SensitiveParameter;
@@ -59,10 +63,115 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->belongsTo(self::class, 'created_by');
     }
 
+    /** @return HasMany<Order, $this> */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /** @return HasOne<Employee, $this> */
+    public function employee(): HasOne
+    {
+        return $this->hasOne(Employee::class);
+    }
+
+    /** @return HasMany<SellerNotification, $this> */
+    public function sellerNotifications(): HasMany
+    {
+        return $this->hasMany(SellerNotification::class);
+    }
+
+    /** @return HasMany<SupportTicket, $this> */
+    public function assignedSupportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class, 'assigned_to');
+    }
+
+    /** @return HasMany<Address, $this> */
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(Address::class);
+    }
+
+    /** @return HasMany<WishlistItem, $this> */
+    public function wishlistItems(): HasMany
+    {
+        return $this->hasMany(WishlistItem::class);
+    }
+
     // Determine admin panel access based on assigned roles and permissions.
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->hasAnyRole(['super_admin', 'admin']);
+        return match ($panel->getId()) {
+            'seller' => $this->hasAnyRole(['super_admin', 'admin', 'seller']),
+            'admin' => $this->hasAnyRole(['super_admin', 'admin', 'staff']),
+            default => false,
+        };
+    }
+
+    // Determine if user has customer-level access.
+    public function isCustomer(): bool
+    {
+        return $this->hasAnyRole(['customer', 'user']);
+    }
+
+    // Determine if user has staff-level access.
+    public function isStaff(): bool
+    {
+        return $this->hasRole('staff');
+    }
+
+    // Determine if user has seller-level access.
+    public function isSeller(): bool
+    {
+        return $this->hasRole('seller');
+    }
+
+    // Determine if user has administrator access.
+    public function isAdministrator(): bool
+    {
+        return $this->hasRole('admin');
+    }
+
+    // Get the merchant(s) associated with this user.
+    public function merchants(): BelongsToMany
+    {
+        return $this->belongsToMany(Merchant::class, 'merchant_user')
+            ->withPivot('role')
+            ->wherePivot('role', 'seller')
+            ->where('merchants.is_active', true);
+    }
+
+    /** @return Collection<int, Merchant> */
+    public function getTenants(Panel $panel): Collection
+    {
+        return $this->merchants()->get();
+    }
+
+    // Get the primary merchant for this user from the seller pivot.
+    public function getPrimaryMerchantAttribute(): ?Merchant
+    {
+        if ($this->relationLoaded('merchants')) {
+            return $this->merchants->first();
+        }
+
+        return $this->merchants()->first();
+    }
+
+    // Check if user can access a specific merchant.
+    public function canAccessMerchant(Merchant $merchant): bool
+    {
+        // Super admins, administrators and staff can access any merchant.
+        if ($this->hasRole('super_admin') || $this->isAdministrator() || $this->isStaff()) {
+            return true;
+        }
+
+        // Sellers and customers can only access merchants attached to their account.
+        if ($this->isSeller() || $this->isCustomer()) {
+            return $this->merchants()->whereKey($merchant->getKey())->exists();
+        }
+
+        return false;
     }
 
     public function getFilamentAvatarUrl(): ?string

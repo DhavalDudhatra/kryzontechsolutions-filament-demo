@@ -36,7 +36,7 @@ class RolePermissionSeeder extends Seeder
     }
 
     /**
-     * Read-only permissions for regular users.
+     * Read-only permissions for regular (customer) users.
      *
      * @return list<string>
      */
@@ -46,6 +46,160 @@ class RolePermissionSeeder extends Seeder
             PermissionEnum::ProductsView->value,
             PermissionEnum::CategoriesView->value,
         ];
+    }
+
+    /**
+     * Permissions for staff users.
+     *
+     * @return list<string>
+     */
+    private function staffPermissions(): array
+    {
+        return [
+            PermissionEnum::ProductsView->value,
+            PermissionEnum::CategoriesView->value,
+            PermissionEnum::WarehousesView->value,
+            PermissionEnum::SuppliersView->value,
+            PermissionEnum::OrdersView->value,
+            PermissionEnum::CustomerSegmentsView->value,
+            PermissionEnum::CustomerInteractionsView->value,
+            PermissionEnum::CustomerInteractionsCreate->value,
+            PermissionEnum::SupportTicketsView->value,
+            PermissionEnum::SupportTicketsCreate->value,
+            PermissionEnum::SupportTicketsUpdate->value,
+            PermissionEnum::CustomerNotificationsView->value,
+            PermissionEnum::CustomerNotificationsCreate->value,
+            PermissionEnum::SellerNotificationsView->value,
+            PermissionEnum::DepartmentsView->value,
+            PermissionEnum::EmployeesView->value,
+            PermissionEnum::AttendancesView->value,
+            PermissionEnum::AttendancesCreate->value,
+            PermissionEnum::AttendancesUpdate->value,
+            PermissionEnum::LeaveRequestsView->value,
+            PermissionEnum::ReportsView->value,
+            PermissionEnum::ReportsExport->value,
+            PermissionEnum::ReportExportsView->value,
+            PermissionEnum::ReportExportsCreate->value,
+        ];
+    }
+
+    /**
+     * Permissions for seller users.
+     *
+     * @return list<string>
+     */
+    private function sellerPermissions(): array
+    {
+        return array_merge(
+            $this->defaultUserPermissions(),
+            [
+                PermissionEnum::ProductsView->value,
+                PermissionEnum::CategoriesView->value,
+                PermissionEnum::OrdersView->value,
+                PermissionEnum::MerchantsView->value,
+                PermissionEnum::MarketsView->value,
+                PermissionEnum::CountriesView->value,
+                PermissionEnum::SupportTicketsView->value,
+                PermissionEnum::SupportTicketsCreate->value,
+                PermissionEnum::SellerNotificationsView->value,
+            ]
+        );
+    }
+
+    /**
+     * Permissions for administrator users.
+     *
+     * @return list<string>
+     */
+    private function adminPermissions(): array
+    {
+        return array_merge(
+            $this->staffPermissions(),
+            [
+                PermissionEnum::ProductsCreate->value,
+                PermissionEnum::ProductsUpdate->value,
+                PermissionEnum::ProductsDelete->value,
+                PermissionEnum::CategoriesCreate->value,
+                PermissionEnum::CategoriesUpdate->value,
+                PermissionEnum::CategoriesDelete->value,
+                PermissionEnum::WarehousesView->value,
+                PermissionEnum::WarehousesCreate->value,
+                PermissionEnum::WarehousesUpdate->value,
+                PermissionEnum::WarehousesDelete->value,
+                PermissionEnum::SuppliersView->value,
+                PermissionEnum::SuppliersCreate->value,
+                PermissionEnum::SuppliersUpdate->value,
+                PermissionEnum::SuppliersDelete->value,
+                PermissionEnum::PurchaseOrdersView->value,
+                PermissionEnum::PurchaseOrdersCreate->value,
+                PermissionEnum::PurchaseOrdersUpdate->value,
+                PermissionEnum::InvoicesView->value,
+                PermissionEnum::AccountsView->value,
+                PermissionEnum::JournalEntriesView->value,
+                PermissionEnum::SettingsManage->value,
+                PermissionEnum::MerchantsView->value,
+                PermissionEnum::MerchantsCreate->value,
+                PermissionEnum::MerchantsUpdate->value,
+                PermissionEnum::MerchantsDelete->value,
+                PermissionEnum::MarketsView->value,
+                PermissionEnum::MarketsCreate->value,
+                PermissionEnum::MarketsUpdate->value,
+                PermissionEnum::MarketsDelete->value,
+                PermissionEnum::CountriesView->value,
+                PermissionEnum::CountriesCreate->value,
+                PermissionEnum::CountriesUpdate->value,
+                PermissionEnum::CountriesDelete->value,
+                PermissionEnum::LegalEntitiesView->value,
+                PermissionEnum::LegalEntitiesCreate->value,
+                PermissionEnum::LegalEntitiesUpdate->value,
+                PermissionEnum::LegalEntitiesDelete->value,
+                PermissionEnum::CustomerSegmentsView->value,
+                PermissionEnum::CustomerSegmentsCreate->value,
+                PermissionEnum::CustomerSegmentsUpdate->value,
+                PermissionEnum::CustomerSegmentsDelete->value,
+                PermissionEnum::CustomerInteractionsView->value,
+                PermissionEnum::CustomerInteractionsCreate->value,
+                PermissionEnum::CustomerInteractionsUpdate->value,
+                PermissionEnum::CustomerInteractionsDelete->value,
+                PermissionEnum::SupportTicketsView->value,
+                PermissionEnum::SupportTicketsCreate->value,
+                PermissionEnum::SupportTicketsUpdate->value,
+                PermissionEnum::SupportTicketsDelete->value,
+                PermissionEnum::CustomerNotificationsView->value,
+                PermissionEnum::CustomerNotificationsCreate->value,
+                PermissionEnum::SellerNotificationsView->value,
+                PermissionEnum::SellerNotificationsCreate->value,
+                PermissionEnum::DepartmentsView->value,
+                PermissionEnum::DepartmentsCreate->value,
+                PermissionEnum::DepartmentsUpdate->value,
+                PermissionEnum::DepartmentsDelete->value,
+                PermissionEnum::EmployeesView->value,
+                PermissionEnum::EmployeesCreate->value,
+                PermissionEnum::EmployeesUpdate->value,
+                PermissionEnum::EmployeesDelete->value,
+                PermissionEnum::AttendancesView->value,
+                PermissionEnum::AttendancesCreate->value,
+                PermissionEnum::AttendancesUpdate->value,
+                PermissionEnum::AttendancesDelete->value,
+                PermissionEnum::LeaveRequestsView->value,
+                PermissionEnum::LeaveRequestsCreate->value,
+                PermissionEnum::LeaveRequestsUpdate->value,
+                PermissionEnum::PayrollRecordsView->value,
+                PermissionEnum::PayrollRecordsCreate->value,
+                PermissionEnum::PayrollRecordsUpdate->value,
+                PermissionEnum::ReportsView->value,
+                PermissionEnum::ReportsFinancialView->value,
+                PermissionEnum::ReportsTaxView->value,
+                PermissionEnum::ReportsExport->value,
+                PermissionEnum::ReportExportsView->value,
+                PermissionEnum::ReportExportsCreate->value,
+                PermissionEnum::ReportExportsDelete->value,
+                PermissionEnum::ScheduledReportsView->value,
+                PermissionEnum::ScheduledReportsCreate->value,
+                PermissionEnum::ScheduledReportsUpdate->value,
+                PermissionEnum::ScheduledReportsDelete->value,
+            ]
+        );
     }
 
     public function run(): void
@@ -89,6 +243,36 @@ class RolePermissionSeeder extends Seeder
             array_values(array_intersect(
                 $permissions,
                 $this->defaultUserPermissions(),
+            )),
+            $guard,
+        );
+
+        // Staff users get expanded access.
+        $this->syncRole(
+            'staff',
+            array_values(array_intersect(
+                $permissions,
+                $this->staffPermissions(),
+            )),
+            $guard,
+        );
+
+        // Seller users get merchant-specific access.
+        $this->syncRole(
+            'seller',
+            array_values(array_intersect(
+                $permissions,
+                $this->sellerPermissions(),
+            )),
+            $guard,
+        );
+
+        // Administrator users get full access.
+        $this->syncRole(
+            'admin',
+            array_values(array_intersect(
+                $permissions,
+                $this->adminPermissions(),
             )),
             $guard,
         );

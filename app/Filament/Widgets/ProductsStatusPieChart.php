@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Gate;
 
 class ProductsStatusPieChart extends ChartWidget
 {
-    /** @use FiltersDashboardData<\App\Models\Product> */
+    /** @use FiltersDashboardData<Product> */
     use FiltersDashboardData;
 
     use InteractsWithPageFilters;

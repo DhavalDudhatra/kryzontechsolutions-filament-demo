@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('categories', function (Blueprint $table): void {
-            $table->foreignId('created_by')->nullable()->after('id')->constrained('users')->nullOnDelete();
-        });
+        if (Schema::hasTable('categories')) {
+            Schema::table('categories', function (Blueprint $table): void {
+                $table->foreignId('created_by')->nullable()->after('id')->constrained('users')->nullOnDelete();
+            });
+        }
 
         Schema::table('email_templates', function (Blueprint $table): void {
             $table->foreignId('created_by')->nullable()->after('id')->constrained('users')->nullOnDelete();

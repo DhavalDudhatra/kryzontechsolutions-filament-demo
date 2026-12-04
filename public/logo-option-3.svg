@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 40" width="236" height="40" role="img" aria-labelledby="title">
+  <title id="title">KryzonMart — parcel</title>
+  <g fill="none" stroke="#123247" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 13h18v17H5z"/>
+    <path d="M5 13l9-5 9 5"/>
+    <path d="M14 8v22"/>
+  </g>
+  <text x="36" y="28" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-size="20" font-weight="500" letter-spacing="-0.3" fill="#123247">KryzonMart</text>
+</svg>

@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\Permission;
+use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Widgets\Concerns\IsNotLazyLoaded;
 use Filament\Widgets\Widget;
 use Illuminate\Support\Facades\Gate;
@@ -32,6 +33,8 @@ class RecentActivity extends Widget
                 'event' => $activity->event ?? 'info',
                 'who' => $activity->causer->name ?? 'System',
                 'when' => $activity->created_at?->diffForHumans() ?? '',
+                'subject' => $activity->subject_type ? class_basename($activity->subject_type).' #'.$activity->subject_id : null,
+                'url' => ActivityLogResource::getUrl('view', ['record' => $activity]),
             ]);
 
         return ['activities' => $activities];

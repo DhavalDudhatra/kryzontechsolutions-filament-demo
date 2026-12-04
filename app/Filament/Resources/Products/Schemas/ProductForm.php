@@ -27,6 +27,12 @@ class ProductForm
                         ->minValue(0)
                         ->prefix('$'),
 
+                    Select::make('brand_id')
+                        ->label('Brand')
+                        ->relationship('brand', 'name')
+                        ->searchable()
+                        ->preload(),
+
                     FileUploadConfig::productImage(),
 
                     Select::make('category_id')
@@ -35,6 +41,14 @@ class ProductForm
                         ->searchable()
                         ->preload()
                         ->required(),
+
+                    TextInput::make('sku')
+                        ->label('SKU')
+                        ->maxLength(50),
+
+                    TextInput::make('barcode')
+                        ->label('Barcode')
+                        ->maxLength(50),
 
                     TextInput::make('stock_quantity')
                         ->label('Available Stock')
@@ -49,6 +63,26 @@ class ProductForm
                         ->minValue(0)
                         ->required()
                         ->default(5),
+
+                    Select::make('status')
+                        ->label('Status')
+                        ->options([
+                            'draft' => 'Draft',
+                            'pending_approval' => 'Pending Approval',
+                            'approved' => 'Approved',
+                            'rejected' => 'Rejected',
+                        ])
+                        ->required()
+                        ->default('draft'),
+
+                    Select::make('is_active')
+                        ->label('Visible')
+                        ->options([
+                            1 => 'Active',
+                            0 => 'Inactive',
+                        ])
+                        ->required()
+                        ->default(true),
 
                     MarkdownEditor::make('description')
                         ->toolbarButtons([

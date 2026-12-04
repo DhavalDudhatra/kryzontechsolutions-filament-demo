@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ActivityLogs\Schemas;
 
 use App\Support\DateFormats;
+use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -29,9 +30,11 @@ class ActivityLogInfolist
             Section::make('Changed Fields')
                 ->description('Before / after values for this activity.')
                 ->schema([
-                    TextEntry::make('changes')
-                        ->state(fn ($record): string => json_encode($record->attribute_changes?->toArray() ?? [], JSON_PRETTY_PRINT))
-                        ->code()
+                    KeyValueEntry::make('attribute_changes')
+                        ->label('Changed fields')
+                        ->state(fn ($record) => $record->attribute_changes?->toArray() ?? [])
+                        ->keyLabel('Field')
+                        ->valueLabel('Value')
                         ->placeholder('No changed fields'),
                 ])->columnSpanFull(),
         ]);

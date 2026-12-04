@@ -33,25 +33,19 @@ class AdminPanelProvider extends PanelProvider
         $settings = [];
         $lightLogoUrl = asset('logo-light.svg');
         $darkLogoUrl = asset('logo-dark.svg');
-        $faviconUrl = asset('favicon.ico');
+        $faviconUrl = asset('kryzonmart-favicon.svg');
 
         if (! app()->runningInConsole()) {
             $settings = SettingsStore::all();
-            $lightLogoUrl = (new Setting)->lightLogoUrl();
-            $darkLogoUrl = (new Setting)->darkLogoUrl();
+            $lightLogoUrl = (new Setting)->lightLogoUrl() ?: asset('logo-light.svg');
+            $darkLogoUrl = (new Setting)->darkLogoUrl() ?: asset('logo-dark.svg');
             $faviconUrl = (new Setting)->faviconUrl() ?? $faviconUrl;
         }
 
-        $primaryColor = $settings['primary_color'] ?? '#4f46e5';
+        $primaryColor = $settings['primary_color'] ?? '#ffc107';
         $brandName = $settings['app_name'] ?? config('app.name', 'Admin Panel');
         $emailVerificationEnabled = filter_var($settings['email_verification_enabled'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $themeMode = match ($settings['theme_mode'] ?? 'system') {
-            'light' => ThemeMode::Light,
-            'dark' => ThemeMode::Dark,
-            default => ThemeMode::System,
-        };
-
-        $primaryColor = preg_match('/^#[0-9a-fA-F]{6}$/', $primaryColor) === 1 ? $primaryColor : '#4f46e5';
+        $primaryColor = preg_match('/^#[0-9a-fA-F]{6}$/', $primaryColor) === 1 ? $primaryColor : '#ffc107';
 
         $panel = $panel
             ->default()
@@ -61,7 +55,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo($lightLogoUrl)
             ->darkModeBrandLogo($darkLogoUrl)
             ->brandLogoHeight('2.5rem')
-            ->defaultThemeMode($themeMode)
+            ->defaultThemeMode(ThemeMode::Light)
             ->favicon($faviconUrl)
             ->login()
             ->profile(Profile::class, false)
@@ -76,34 +70,65 @@ class AdminPanelProvider extends PanelProvider
             ->resourceEditPageRedirect('index')
             // Font: keep Filament default (self-hosted Inter Variable, preloaded). Do not use ->font('Inter') — it loads from external CDN with no preload.
 
-            // Theme colors
+            // Theme colors: amber primary, navy accents, neutral grays
             ->colors([
-                'primary' => Color::hex($primaryColor),
+                'primary' => Color::hex('#ffc107'),
+                'primary-foreground' => Color::hex('#0f172a'),
                 'gray' => Color::Slate,
+                'gray-foreground' => Color::hex('#0f172a'),
                 'success' => Color::Green,
+                'success-foreground' => Color::hex('#ffffff'),
                 'warning' => Color::Amber,
+                'warning-foreground' => Color::hex('#0f172a'),
                 'danger' => Color::Red,
-                'info' => Color::Sky,
+                'danger-foreground' => Color::hex('#ffffff'),
+                'info' => Color::Amber,
+                'info-foreground' => Color::hex('#0f172a'),
             ])
 
            // ->topNavigation() // for display in top navbar menu not display sidebar
 
             // Layout and appearance
             ->maxContentWidth('full')
+            ->sidebarWidth('18rem')
             ->sidebarCollapsibleOnDesktop() // for collapse with icon display
             // ->sidebarFullyCollapsibleOnDesktop() // for  fully collapse
             ->collapsedSidebarWidth('5rem')
-            ->darkMode()
+            ->collapsibleNavigationGroups()
             ->spa() // faster page changes without full reloads
 
             // NEW: sidebar groups (resources must use the same group names)
             ->navigationGroups([
                 NavigationGroup::make('Shop')
-                    ->icon('heroicon-o-shopping-bag'),
+                    ->icon('heroicon-o-shopping-bag')
+                    ->collapsed(false),
+                NavigationGroup::make('Content')
+                    ->icon('heroicon-o-document-text')
+                    ->collapsed(false),
+                NavigationGroup::make('Inventory')
+                    ->icon('heroicon-o-archive-box')
+                    ->collapsed(false),
+                NavigationGroup::make('Finance')
+                    ->icon('heroicon-o-banknotes')
+                    ->collapsed(false),
+                NavigationGroup::make('CRM')
+                    ->icon('heroicon-o-user-group')
+                    ->collapsed(false),
+                NavigationGroup::make('Human Resources')
+                    ->icon('heroicon-o-briefcase')
+                    ->collapsed(false),
+                NavigationGroup::make('Reports')
+                    ->icon('heroicon-o-chart-bar')
+                    ->collapsed(false),
                 NavigationGroup::make('Users & Access')
-                    ->icon('heroicon-o-shield-check'),
+                    ->icon('heroicon-o-shield-check')
+                    ->collapsed(false),
                 NavigationGroup::make('Settings')
-                    ->icon('heroicon-o-cog-6-tooth'),
+                    ->icon('heroicon-o-cog-6-tooth')
+                    ->collapsed(false),
+                NavigationGroup::make('System')
+                    ->icon('heroicon-o-server-stack')
+                    ->collapsed(false),
             ])
 
             ->globalSearch()

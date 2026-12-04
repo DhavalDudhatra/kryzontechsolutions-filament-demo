@@ -7,14 +7,15 @@ use App\Filament\Resources\Products\Pages\CreateProduct;
 use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Resources\Products\Pages\ViewProduct;
+use App\Filament\Resources\Products\Relations\ProductMerchantProductsRelation;
+use App\Filament\Resources\Products\Relations\ProductSpecificationsRelation;
+use App\Filament\Resources\Products\Relations\ProductVariantsRelation;
 use App\Filament\Resources\Products\Schemas\ProductForm;
 use App\Filament\Resources\Products\Schemas\ProductInfolist;
 use App\Filament\Resources\Products\Tables\ProductsTable;
 use App\Models\Product;
-use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -25,9 +26,11 @@ class ProductResource extends Resource
 
     protected static ?string $model = Product::class;
 
-    protected static ?int $navigationSort = 1;
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cube';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCube;
+    protected static string|\UnitEnum|null $navigationGroup = 'Shop';
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'name';
 
@@ -48,7 +51,11 @@ class ProductResource extends Resource
 
     public static function getRelations(): array
     {
-        return [];
+        return [
+            'variants' => ProductVariantsRelation::class,
+            'specifications' => ProductSpecificationsRelation::class,
+            'merchantProducts' => ProductMerchantProductsRelation::class,
+        ];
     }
 
     public static function getPages(): array
@@ -72,6 +79,6 @@ class ProductResource extends Resource
         // Eager load relations used in table to prevent N+1 queries.
         return parent::getEloquentQuery()
             ->withoutGlobalScopes([SoftDeletingScope::class])
-            ->with(['category:id,name', 'createdBy:id,name']);
+            ->with(['category:id,name', 'brand:id,name', 'createdBy:id,name']);
     }
 }

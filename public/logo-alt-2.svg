@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 48" width="224" height="48" role="img">
+  <title>KryzonMart</title>
+  <rect x="4" y="4" width="40" height="40" rx="11" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+  <path d="M13.6 20.4h5.8l-2.2 6.4 2.4 6.6h-5.6l-1.4-4.2-2.6 4.2h-5.2v-13.2h6.8l1.8 6.4 2.2-6.4h2Z" fill="#4F46E5" opacity="0.9"/>
+  <path d="M24 24a4.5 4.5 0 1 0-4.5 4.5A4.5 4.5 0 0 0 24 24Z" fill="#4F46E5"/>
+  <text x="64" y="33" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="21" font-weight="700" fill="#111827">KryzonMart</text>
+</svg>

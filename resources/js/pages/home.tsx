@@ -1,6 +1,8 @@
-import { Head, Link } from '@inertiajs/react';
-import { index as productsIndex } from '@/routes/products/index';
-import { ArrowRight, ArrowUpRight, PackageOpen } from 'lucide-react';
+import { useCart } from '@/hooks/use-cart';
+import { formatCurrency } from '@/lib/format';
+import { index as productsIndex, show as productShow } from '@/routes/products';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { ArrowRight, ImageOff, PackageOpen, RotateCcw, ShieldCheck, ShoppingCart, Truck } from 'lucide-react';
 
 type Product = {
     id: number;
@@ -9,34 +11,30 @@ type Product = {
     image: string | null;
     description: string;
     category: string | null;
+    stock_quantity: number;
+};
+
+type Category = {
+    id: number;
+    name: string;
+    image: string | null;
+    products_count: number;
 };
 
 interface Props {
-    products: Product[];
+    products?: Product[];
+    categories?: Category[];
     default_no_image: string;
 }
 
-const formatPrice = (price: number | string): string =>
-    new Intl.NumberFormat('en-IN', {
-        style: 'currency',
-        currency: 'INR',
-        maximumFractionDigits: 2,
-    }).format(Number(price));
-
-function ProductImage({
-    product,
-    fallback,
-    className,
-}: {
-    product: Product;
-    fallback: string;
-    className: string;
-}) {
+function ProductImage({ product, fallback, className, loading = 'lazy' }: { product: Product; fallback: string; className: string; loading?: 'eager' | 'lazy' }) {
     return (
         <img
             src={product.image || fallback}
             alt={product.name}
-            loading="lazy"
+            loading={loading}
+            fetchPriority={loading === 'eager' ? 'high' : 'auto'}
+            decoding="async"
             onError={(event) => {
                 const image = event.currentTarget;
 
@@ -52,218 +50,153 @@ function ProductImage({
     );
 }
 
-export default function Home({ products, default_no_image }: Props) {
-    const featuredProduct = products[0];
+export default function Home({ products, categories, default_no_image }: Props) {
+    const safeProducts = Array.isArray(products) ? products : [];
+    const safeCategories = Array.isArray(categories) ? categories : [];
+    const latestProduct = safeProducts[0];
+    const browseProducts = safeProducts.slice(latestProduct ? 1 : 0);
+    const cart = useCart();
+    const { shipping } = usePage<{ shipping?: { free_threshold: number; fee: number } }>().props;
+    const freeDeliveryThreshold = Number(shipping?.free_threshold ?? 500);
 
     return (
         <>
             <Head title="Home">
-                <meta name="description" content="KryzonTechSolutions - Browse products and manage your business" />
+                <meta name="description" content="Shop KryzonMart for everyday products, clear prices, secure payments and dependable delivery across India." />
             </Head>
-            <main className="overflow-hidden bg-white text-slate-950 dark:bg-zinc-950 dark:text-zinc-50">
-            <section className="relative isolate border-b border-slate-200/80 dark:border-zinc-800">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_35%,rgba(59,130,246,0.12),transparent_38%),linear-gradient(to_bottom,#f8fafc,white)] dark:bg-[radial-gradient(ellipse_at_75%_35%,rgba(59,130,246,0.16),transparent_38%),linear-gradient(to_bottom,#18181b,#09090b)]"
-                />
-                <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-10 lg:py-24">
-                    <div className="max-w-2xl">
-                        <p className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-blue-800 dark:border-blue-900 dark:bg-blue-950/60 dark:text-blue-200">
-                            <span
-                                aria-hidden="true"
-                                className="size-1.5 rounded-full bg-blue-600 dark:bg-blue-400"
-                            />
-                            KRYZONTECHSOLUTIONS
-                        </p>
-                        <h1 className="mt-7 max-w-xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-                            Explore the products that fit your world.
-                        </h1>
-                        <p className="mt-6 max-w-lg text-base leading-7 text-slate-600 dark:text-zinc-300 sm:text-lg sm:leading-8">
-                            Browse the current KryzonTechSolutions collection,
-                            with product details and pricing all in one place.
-                        </p>
-                        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                            <Link
-                                href={productsIndex.url()}
-                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-500 dark:text-slate-950 dark:hover:bg-blue-400"
-                            >
-                                Browse products
-                                <ArrowRight aria-hidden="true" className="size-4" />
+            <main className="km-storefront overflow-hidden bg-white text-slate-950 dark:bg-zinc-950 dark:text-zinc-50">
+                <section className="km-home-hero border-b border-[#e8e4da] bg-[#f6f4ee] dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className={`mx-auto grid max-w-7xl items-center gap-6 px-4 py-6 sm:px-6 sm:py-8 lg:gap-12 lg:px-8 lg:py-10 ${latestProduct ? 'lg:grid-cols-[1fr_0.82fr]' : ''}`}>
+                        <div className="km-home-copy max-w-xl">
+                            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary dark:text-accent">KryzonMart · everyday shopping</p>
+                            <h1 className="mt-3 text-[2.5rem] font-bold leading-[1.02] tracking-[-0.05em] text-slate-950 sm:text-5xl lg:text-[3.5rem] dark:text-white">
+                                Good finds,
+                                <span className="block text-primary dark:text-accent">for every day.</span>
+                            </h1>
+                            <p className="mt-3 max-w-lg text-base leading-7 text-slate-600 dark:text-zinc-300">
+                                Fashion, food, home and tech in one easy place. Browse useful things, see clear prices and shop at your pace.
+                            </p>
+                            <Link href={productsIndex.url()} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                Browse all products <ArrowRight aria-hidden="true" className="size-4" />
                             </Link>
-                            <a
-                                href="#latest-products"
-                                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white/70 px-5 py-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-zinc-700 dark:bg-zinc-900/70 dark:text-zinc-100 dark:hover:border-zinc-600 dark:hover:bg-zinc-900"
-                            >
-                                See recent additions
-                                <ArrowUpRight aria-hidden="true" className="size-4" />
-                            </a>
                         </div>
-                        <p className="mt-5 text-xs leading-5 text-slate-500 dark:text-zinc-400">
-                            Availability and product information are shown on
-                            each listing.
-                        </p>
-                    </div>
 
-                    <div className="relative mx-auto w-full max-w-xl">
-                        <div
-                            aria-hidden="true"
-                            className="absolute -inset-5 rounded-4xl bg-blue-100/70 blur-2xl dark:bg-blue-950/50"
-                        />
-                        <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10 dark:border-zinc-700 dark:bg-zinc-900 dark:shadow-black/30">
-                            <div className="relative flex aspect-[1.2/1] items-center justify-center overflow-hidden rounded-2xl bg-slate-100 dark:bg-zinc-800">
-                                {featuredProduct ? (
-                                    <ProductImage
-                                        product={featuredProduct}
-                                        fallback={default_no_image}
-                                        className="size-full object-contain p-8 sm:p-12"
-                                    />
-                                ) : (
-                                    <div className="flex flex-col items-center gap-4 text-slate-400 dark:text-zinc-500">
-                                        <PackageOpen
-                                            aria-hidden="true"
-                                            className="size-16 stroke-[1.2]"
-                                        />
-                                        <span className="text-sm font-medium">
-                                            Product collection
-                                        </span>
-                                    </div>
-                                )}
-                                <span className="absolute left-4 top-4 rounded-full border border-white/80 bg-white/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-600 shadow-sm backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-zinc-300">
-                                    Product collection
-                                </span>
+                        {latestProduct && (
+                            <Link href={productShow.url(String(latestProduct.id))} className="km-home-feature group mx-auto grid w-full max-w-lg grid-cols-[1fr_1fr] items-center overflow-hidden rounded-lg border border-[#e7e2d7] bg-white shadow-sm transition hover:shadow-md dark:border-zinc-700 dark:bg-zinc-950">
+                                <div className="relative flex aspect-square items-center justify-center overflow-hidden bg-[#eeece4] dark:bg-zinc-800">
+                                    <ProductImage product={latestProduct} fallback={default_no_image} loading="eager" className="size-full object-contain p-4 transition-transform duration-500 group-hover:scale-[1.03] sm:p-6" />
+                                    <span className="absolute left-3 top-3 rounded-sm bg-white/90 px-2 py-1 text-xs font-semibold text-primary shadow-sm dark:bg-zinc-950/90 dark:text-accent">Just added</span>
+                                </div>
+                                <div className="min-w-0 p-3 sm:p-5">
+                                    {latestProduct.category && <p className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-500 dark:text-zinc-400">{latestProduct.category}</p>}
+                                    <p className="mt-2 line-clamp-3 text-base font-semibold leading-6 text-slate-900 group-hover:text-primary sm:text-lg dark:text-white">{latestProduct.name}</p>
+                                    <p className="mt-3 text-lg font-bold tabular-nums text-slate-950 dark:text-white">{formatCurrency(latestProduct.price)}</p>
+                                    <span className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary dark:text-accent">See product <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" /></span>
+                                </div>
+                            </Link>
+                        )}
+                    </div>
+                </section>
+
+                {safeCategories.length > 0 && (
+                    <section id="shop-categories" aria-labelledby="categories-title" className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-9 lg:px-8">
+                        <div className="mb-4 flex items-end justify-between gap-3">
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-zinc-400">Find your aisle</p>
+                                <h2 id="categories-title" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">Shop by category</h2>
                             </div>
-                            {featuredProduct && (
-                                <div className="flex items-center justify-between gap-4 px-3 pb-2 pt-4 sm:px-4">
-                                    <div className="min-w-0">
-                                        {featuredProduct.category && (
-                                            <p className="truncate text-xs font-medium text-blue-700 dark:text-blue-300">
-                                                {featuredProduct.category}
-                                            </p>
-                                        )}
-                                        <p className="mt-1 truncate text-base font-semibold">
-                                            {featuredProduct.name}
-                                        </p>
-                                    </div>
-                                    <p className="shrink-0 text-sm font-semibold tabular-nums text-slate-700 dark:text-zinc-200">
-                                        {formatPrice(featuredProduct.price)}
-                                    </p>
-                                </div>
-                            )}
+                            <Link href={productsIndex.url()} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline dark:text-accent">
+                                View all <ArrowRight aria-hidden="true" className="size-4" />
+                            </Link>
                         </div>
-                    </div>
-                </div>
-            </section>
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+                            {safeCategories.map((category) => (
+                                <Link
+                                    key={category.id}
+                                    href={productsIndex.url({ query: { category: category.id } })}
+                                    className="group min-w-0 overflow-hidden rounded-md border border-slate-200 bg-white transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary dark:border-zinc-800 dark:bg-zinc-900"
+                                >
+                                    <div className="aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-zinc-800">
+                                        {category.image ? (
+                                            <img src={category.image} alt="" loading="lazy" decoding="async" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.04]" />
+                                        ) : (
+                                            <div className="flex size-full items-center justify-center text-slate-400 dark:text-zinc-600"><ImageOff className="size-6" aria-hidden="true" /></div>
+                                        )}
+                                    </div>
+                                    <div className="p-3">
+                                        <p className="truncate text-sm font-semibold">{category.name}</p>
+                                        <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">{category.products_count} item{category.products_count === 1 ? '' : 's'}</p>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    </section>
+                )}
 
-            <section
-                id="latest-products"
-                aria-labelledby="latest-products-title"
-                className="mx-auto max-w-7xl scroll-mt-8 px-5 py-16 sm:px-8 sm:py-20 lg:px-10"
-            >
-                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-                    <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-blue-700 dark:text-blue-300">
-                            The collection
-                        </p>
-                        <h2
-                            id="latest-products-title"
-                            className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl"
-                        >
-                            Recent additions
-                        </h2>
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                            A look at the latest products in the catalog.
-                        </p>
+                <section aria-labelledby="discover-title" className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+                    <div className="mb-4 flex items-end justify-between gap-3">
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500 dark:text-zinc-400">Take a look around</p>
+                            <h2 id="discover-title" className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">More to discover</h2>
+                        </div>
+                        <Link href={productsIndex.url()} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:underline dark:text-accent">
+                            All products <ArrowRight aria-hidden="true" className="size-4" />
+                        </Link>
                     </div>
-                    <Link
-                        href={productsIndex.url()}
-                        className="inline-flex w-fit items-center gap-2 rounded-md py-2 text-sm font-semibold text-blue-700 transition hover:text-blue-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 dark:text-blue-300 dark:hover:text-blue-200"
-                    >
-                        View all products
-                        <ArrowRight aria-hidden="true" className="size-4" />
-                    </Link>
-                </div>
 
-                {products.length > 0 ? (
-                    <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                        {products.map((product) => (
-                            <article
-                                key={product.id}
-                                className="group min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white transition duration-200 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/5 dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-zinc-700 dark:hover:shadow-black/20"
-                            >
-                                <div className="flex aspect-4/3 items-center justify-center overflow-hidden bg-slate-100 dark:bg-zinc-800">
-                                    <ProductImage
-                                        product={product}
-                                        fallback={default_no_image}
-                                        className="size-full object-contain p-5 transition-transform duration-300 group-hover:scale-[1.04]"
-                                    />
+                    {browseProducts.length === 0 ? (
+                        <div className="flex flex-col items-center rounded-lg border border-dashed border-slate-300 bg-white px-6 py-12 text-center dark:border-zinc-700 dark:bg-zinc-900">
+                            <PackageOpen aria-hidden="true" className="size-8 text-slate-300 dark:text-zinc-600" />
+                            <h3 className="mt-3 font-semibold">More products are on the way</h3>
+                            <p className="mt-1 max-w-sm text-sm text-slate-500 dark:text-zinc-400">Browse the categories to see what is available today.</p>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                            {browseProducts.map((product) => (
+                                <article key={product.id} className="group flex min-w-0 flex-col overflow-hidden rounded-md border border-slate-200 bg-white transition duration-200 hover:border-slate-300 hover:shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+                                    <Link href={productShow.url(String(product.id))} className="relative flex aspect-square items-center justify-center overflow-hidden bg-slate-50 dark:bg-zinc-800">
+                                        <ProductImage product={product} fallback={default_no_image} className={`size-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03] ${product.stock_quantity === 0 ? 'opacity-55 grayscale' : ''}`} />
+                                        {product.stock_quantity === 0 && <span className="absolute bottom-2 left-2 rounded-sm bg-white/95 px-2 py-1 text-xs font-semibold text-slate-700 dark:bg-zinc-950 dark:text-zinc-200">Out of stock</span>}
+                                    </Link>
+                                    <div className="flex flex-1 flex-col p-3">
+                                        {product.category && <p className="truncate text-xs font-medium text-slate-500 dark:text-zinc-400">{product.category}</p>}
+                                        <Link href={productShow.url(String(product.id))} className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-slate-900 hover:text-primary dark:text-white dark:hover:text-accent">
+                                            {product.name}
+                                        </Link>
+                                        <p className="mt-1.5 text-base font-bold tabular-nums">{formatCurrency(product.price)}</p>
+                                        <button
+                                            type="button"
+                                            disabled={product.stock_quantity === 0}
+                                            onClick={() => cart.add({ id: product.id, name: product.name, price: Number(product.price), image: product.image, stock_quantity: product.stock_quantity })}
+                                            className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-primary px-3 text-sm font-semibold text-primary transition hover:bg-primary hover:text-white disabled:cursor-not-allowed disabled:border-slate-300 disabled:text-slate-400 dark:border-zinc-600 dark:text-zinc-100 dark:hover:bg-primary dark:disabled:text-zinc-500"
+                                        >
+                                            <ShoppingCart aria-hidden="true" className="size-4" />
+                                            {product.stock_quantity === 0 ? 'Unavailable' : 'Add to cart'}
+                                        </button>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </section>
+
+                <section aria-label="Shopping benefits" className="border-y border-slate-200 bg-[#f8f8f5] dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="mx-auto grid max-w-7xl gap-4 px-4 py-5 sm:grid-cols-3 sm:px-6 lg:px-8">
+                        {[
+                            { icon: Truck, title: 'Delivery made clear', copy: `Free over ${formatCurrency(freeDeliveryThreshold)}` },
+                            { icon: RotateCcw, title: 'Easy returns', copy: '7-day return window' },
+                            { icon: ShieldCheck, title: 'Secure checkout', copy: 'Protected payment details' },
+                        ].map(({ icon: Icon, title, copy }) => (
+                            <div key={title} className="flex items-center gap-3">
+                                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-white text-primary shadow-sm dark:bg-zinc-800 dark:text-accent"><Icon aria-hidden="true" className="size-5" /></span>
+                                <div>
+                                    <p className="text-sm font-semibold">{title}</p>
+                                    <p className="mt-0.5 text-sm text-slate-600 dark:text-zinc-400">{copy}</p>
                                 </div>
-                                <div className="p-5">
-                                    {product.category && (
-                                        <p className="truncate text-xs font-medium text-blue-700 dark:text-blue-300">
-                                            {product.category}
-                                        </p>
-                                    )}
-                                    <h3 className="mt-2 line-clamp-2 min-h-12 text-base font-semibold leading-6">
-                                        {product.name}
-                                    </h3>
-                                    <p className="mt-2 text-sm font-semibold tabular-nums text-slate-800 dark:text-zinc-100">
-                                        {formatPrice(product.price)}
-                                    </p>
-                                    {product.description.trim() && (
-                                        <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                                            {product.description}
-                                        </p>
-                                    )}
-                                </div>
-                            </article>
+                            </div>
                         ))}
                     </div>
-                ) : (
-                    <div className="mt-8 flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900/60">
-                        <PackageOpen
-                            aria-hidden="true"
-                            className="size-9 text-slate-400 dark:text-zinc-500"
-                        />
-                        <h3 className="mt-4 text-base font-semibold">
-                            No products are available right now
-                        </h3>
-                        <p className="mt-2 max-w-md text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                            Check the full catalog again later for current
-                            product listings.
-                        </p>
-                    </div>
-                )}
-            </section>
-
-            <section className="border-y border-slate-200 bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900/60">
-                <div className="mx-auto flex max-w-7xl flex-col gap-6 px-5 py-12 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10">
-                    <div className="max-w-2xl">
-                        <h2 className="text-2xl font-semibold tracking-tight">
-                            Ready to explore the full collection?
-                        </h2>
-                        <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-zinc-400">
-                            Browse all currently listed products and their
-                            details.
-                        </p>
-                    </div>
-                    <Link
-                        href={productsIndex.url()}
-                        className="inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-lg bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 dark:bg-white dark:text-slate-950 dark:hover:bg-zinc-200"
-                    >
-                        Go to products
-                        <ArrowRight aria-hidden="true" className="size-4" />
-                    </Link>
-                </div>
-            </section>
-
-            <footer className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-                <p className="font-semibold tracking-tight">
-                    KryzonTechSolutions
-                </p>
-                <p className="text-slate-500 dark:text-zinc-400">
-                    Product information is subject to change.
-                </p>
-            </footer>
+                </section>
             </main>
         </>
     );

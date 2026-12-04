@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KryzonMart — K-Cut Ledger Style Tile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1E2428;
+      --paper: #F5F1EB;
+      --surface: #FBF9F6;
+      --grove: #3F5C52;
+      --grove-dark: #344D44;
+      --border: #D9D2C8;
+      --border-soft: #E5DED3;
+      --muted: #666D73;
+      --success: #2F7D5C;
+      --warning: #8A6A2F;
+      --error: #A84646;
+      --info: #4F6773;
+      --radius: 2px;
+      --shadow-hover: 0 2px 8px rgba(30,36,40,0.06);
+      --font-heading: 'Sora', ui-sans-serif, system-ui, sans-serif;
+      --font-body: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-body); background: var(--paper); color: var(--ink); line-height: 1.5; font-size: 15px; }
+    img { max-width: 100%; display: block; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding: 32px 20px 64px; }
+    .page-title { font-family: var(--font-heading); font-size: 32px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .page-sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; max-width: 720px; }
+    .section { margin-top: 40px; }
+    .section-title { font-family: var(--font-heading); font-size: 20px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .grid { display: grid; gap: 16px; }
+    .swatches { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .swatch { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .swatch-chip { height: 72px; }
+    .swatch-meta { padding: 10px 12px; }
+    .swatch-name { font-size: 13px; font-weight: 600; display: block; }
+    .swatch-hex { font-size: 12px; color: var(--muted); display: block; font-family: ui-monospace, SFMono-Regular, monospace; }
+    .swatch-use { font-size: 12px; color: var(--muted); margin-top: 4px; display: block; }
+
+    /* Logo */
+    .logo-row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+    .logo-lockup { display: inline-flex; align-items: center; gap: 10px; }
+    .logo-mark { width: 36px; height: 36px; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--font-heading); font-size: 20px; font-weight: 700; letter-spacing: -0.03em; border-radius: var(--radius); position: relative; }
+    .logo-mark::after { content: ''; position: absolute; top: 0; right: 0; width: 10px; height: 10px; background: var(--paper); clip-path: polygon(100% 0, 0 0, 100% 100%); }
+    .logo-word { font-family: var(--font-heading); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+    .logo-word span { color: var(--grove); }
+    .logo-note { font-size: 13px; color: var(--muted); }
+
+    /* Type */
+    .type-table { display: grid; gap: 0; border: 1px solid var(--border); background: var(--surface); }
+    .type-row { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding: 14px 16px; border-bottom: 1px solid var(--border-soft); align-items: baseline; }
+    .type-row:last-child { border-bottom: 0; }
+    .type-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .t-h1 { font-family: var(--font-heading); font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; }
+    .t-h2 { font-family: var(--font-heading); font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; }
+    .t-h3 { font-family: var(--font-heading); font-size: 20px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+    .t-body { font-size: 15px; line-height: 1.47; font-weight: 400; }
+    .t-small { font-size: 13px; line-height: 1.38; color: var(--muted); }
+    .t-label { font-size: 13px; line-height: 1.23; font-weight: 600; letter-spacing: 0.01em; }
+
+    /* Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn { height: 40px; padding: 0 18px; border-radius: var(--radius); font-size: 14px; font-weight: 600; letter-spacing: 0.01em; border: 1px solid transparent; cursor: pointer; transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+    .btn:focus-visible { outline: 2px solid var(--grove); outline-offset: 2px; }
+    .btn-primary { background: var(--grove); color: #fff; }
+    .btn-primary:hover { background: var(--grove-dark); }
+    .btn-secondary { background: transparent; color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { background: #EFEAE2; border-color: #CFC6BA; }
+    .btn-ghost { background: transparent; color: var(--grove); padding: 0 4px; height: auto; border: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .btn-ghost:hover { color: var(--grove-dark); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Inputs */
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .input, .select { width: 100%; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); font-size: 14px; }
+    .input::placeholder { color: #8A9096; }
+    .input:focus, .select:focus { outline: 2px solid rgba(63,92,82,0.18); border-color: var(--grove); }
+    .help { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    /* Badges */
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .badge { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: var(--radius); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; border: 1px solid transparent; }
+    .badge-grove { color: var(--grove); background: rgba(63,92,82,0.08); border-color: rgba(63,92,82,0.18); }
+    .badge-neutral { color: var(--ink); background: #ECE7E0; border-color: #DDD5CA; }
+    .badge-success { color: var(--success); background: rgba(47,125,92,0.08); border-color: rgba(47,125,92,0.2); }
+    .badge-warning { color: var(--warning); background: rgba(138,106,47,0.08); border-color: rgba(138,106,47,0.2); }
+    .badge-error { color: var(--error); background: rgba(168,70,70,0.08); border-color: rgba(168,70,70,0.2); }
+
+    /* K-Cut */
+    .kcut { position: relative; overflow: hidden; }
+    .kcut::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 14px; height: 14px;
+      background: var(--paper);
+      clip-path: polygon(100% 0, 0 0, 100% 100%);
+      z-index: 2;
+    }
+    .kcut::before {
+      content: '';
+      position: absolute;
+      top: -1px; right: -1px;
+      width: 20px; height: 20px;
+      border-top: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      transform: rotate(45deg) translate(-2px, 11px);
+      transform-origin: top right;
+      z-index: 3;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    /* cleaner k-cut line */
+    .kcut-line { position: relative; }
+    .kcut-line > .kcut-notch {
+      position: absolute; top: 0; right: 0; width: 14px; height: 14px;
+      background: var(--paper); clip-path: polygon(100% 0, 0 0, 100% 100%); z-index: 3;
+    }
+    .kcut-line > .kcut-notch::after {
+      content: ''; position: absolute; top: 0; right: 0;
+      width: 19.8px; height: 1px; background: rgba(30,36,40,0.45);
+      transform-origin: top right; transform: rotate(-45deg) translate(0, 0);
+    }
+
+    /* Product card */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 260px)); gap: 16px; }
+    .product-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: box-shadow 180ms ease, border-color 180ms ease; }
+    .product-card:hover { box-shadow: var(--shadow-hover); border-color: #CEC5B9; }
+    .product-media { aspect-ratio: 4/5; background: #EBE5DC; position: relative; overflow: hidden; }
+    .product-media .img-primary, .product-media .img-secondary { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 280ms ease, transform 280ms ease; }
+    .product-media .img-secondary { opacity: 0; }
+    .product-card:hover .img-primary { opacity: 0; transform: scale(1.01); }
+    .product-card:hover .img-secondary { opacity: 1; transform: scale(1.01); }
+    .product-wish { position: absolute; top: 10px; left: 10px; width: 32px; height: 32px; border-radius: var(--radius); border: 1px solid rgba(30,36,40,0.08); background: rgba(251,249,246,0.92); display: grid; place-items: center; z-index: 4; color: var(--ink); }
+    .product-wish svg { width: 16px; height: 16px; }
+    .product-body { padding: 12px; }
+    .product-brand { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+    .product-name { font-family: var(--font-heading); font-size: 16px; line-height: 1.35; font-weight: 500; letter-spacing: -0.01em; margin-bottom: 8px; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; font-family: var(--font-heading); }
+    .price-now { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+    .price-mrp { font-size: 13px; color: var(--muted); text-decoration: line-through; font-family: var(--font-body); }
+    .price-off { font-size: 13px; color: var(--grove); font-weight: 600; font-family: var(--font-body); }
+    .product-meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+    .add-btn { margin-top: 12px; width: 100%; height: 36px; border: 1px solid var(--border); background: transparent; color: var(--ink); border-radius: var(--radius); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .add-btn:hover { background: #EFEAE2; border-color: #CFC6BA; }
+
+    /* Category tile */
+    .cat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+    .cat-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .cat-media { aspect-ratio: 1/1; background: #E8E1D8; position: relative; }
+    .cat-media img { width: 100%; height: 100%; object-fit: cover; }
+    .cat-name { padding: 12px; font-size: 14px; font-weight: 600; font-family: var(--font-heading); letter-spacing: -0.01em; }
+    .cat-count { padding: 0 12px 12px; font-size: 12px; color: var(--muted); margin-top: -8px; }
+
+    /* Header */
+    .header-demo { border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); overflow: hidden; }
+    .topbar { height: 32px; padding: 0 16px; background: var(--ink); color: #E8E2DA; font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .topbar a { color: #F5F1EB; }
+    .header-main { height: 60px; padding: 0 16px; display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; border-bottom: 1px solid var(--border-soft); }
+    .search { height: 40px; border: 1px solid var(--border); background: #fff; border-radius: var(--radius); display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--muted); font-size: 14px; max-width: 560px; width: 100%; justify-self: center; }
+    .search svg { width: 16px; height: 16px; flex: none; }
+    .header-actions { display: flex; align-items: center; gap: 14px; color: var(--ink); font-size: 13px; font-weight: 600; }
+    .icon-btn { width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--radius); color: var(--ink); }
+    .icon-btn:hover { background: #EFEAE2; }
+    .icon-btn svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+    .nav { height: 40px; padding: 0 16px; display: flex; align-items: center; gap: 20px; font-size: 13px; font-weight: 500; overflow-x: auto; }
+    .nav a { color: #434B52; white-space: nowrap; padding: 8px 0; border-bottom: 1px solid transparent; }
+    .nav a.active { color: var(--ink); border-bottom-color: var(--grove); }
+
+    /* Hero */
+    .hero { border: 1px solid var(--border); background: var(--surface); display: grid; grid-template-columns: 1fr 1fr; min-height: 460px; border-radius: var(--radius); overflow: hidden; }
+    .hero-copy { padding: 48px; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--grove); }
+    .hero h3 { font-family: var(--font-heading); font-size: 44px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 600; max-width: 560px; }
+    .hero p { font-size: 16px; line-height: 1.6; color: #4A5259; max-width: 500px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+    .hero-trust { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .hero-trust span { display: inline-flex; gap: 6px; align-items: center; }
+    .dot { width: 3px; height: 3px; background: #A7A095; border-radius: 50%; }
+    .hero-media { position: relative; background: #DDD5CA; min-height: 320px; }
+    .hero-media img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-media .kcut-notch { width: 18px; height: 18px; }
+    .hero-media .kcut-notch::after { width: 25.45px; }
+
+    .note { margin-top: 32px; padding: 16px; border: 1px solid var(--border); background: #FBF9F6; font-size: 13px; color: #4A5259; }
+    .note strong { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .cat-grid { grid-template-columns: repeat(3, 1fr); }
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-copy { padding: 32px 20px; }
+      .hero h3 { font-size: 36px; }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 24px 16px 48px; }
+      .type-row { grid-template-columns: 1fr; gap: 4px; }
+      .t-h1 { font-size: 32px; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .header-main { grid-template-columns: auto auto; grid-template-areas: "logo actions" "search search"; height: auto; padding: 12px 16px; gap: 12px; }
+      .header-main .logo-lockup { grid-area: logo; }
+      .search { grid-area: search; max-width: none; }
+      .header-actions { grid-area: actions; justify-self: end; }
+      .topbar { font-size: 11px; height: 32px; }
+      .topbar .hide-mobile { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="page-title">KryzonMart — K-Cut Ledger</h1>
+    <p class="page-sub">Phase 3 style tile. Calm, compact, marketplace-useful, fashion-confident, tech-precise. One signature: the K-Cut notch. No gradients, no glow, no template clutter.</p>
+
+    <section class="section">
+      <h2 class="section-title">Logo</h2>
+      <div class="logo-row">
+        <div class="logo-lockup" aria-label="KryzonMart logo">
+          <div class="logo-mark" aria-hidden="true">K</div>
+          <div class="logo-word">Kryzon<span>Mart</span></div>
+        </div>
+        <div class="logo-note">K mark in a 2px-radius square with K-Cut notch. Wordmark in Sora 600. Grove used only on “Mart” for a quiet brand signal.</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Palette</h2>
+      <div class="grid swatches">
+        <div class="swatch"><div class="swatch-chip" style="background:#1E2428"></div><div class="swatch-meta"><span class="swatch-name">Ink</span><span class="swatch-hex">#1E2428</span><span class="swatch-use">Primary text, header, footer, icons</span></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#F5F1EB"></div><div class="swatch-meta"><span class="swatch-name">Paper</span><span class="swatch-hex">#F5F1EB</span><span class="swatch-use">Page background, K-Cut reveal</span></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#3F5C52"></div><div class="swatch-meta"><span class="swatch-name">Grove</span><span class="swatch-hex">#3F5C52</span><span class="swatch-use">Primary CTA, active states, links</span></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#2F7D5C"></div><div class="swatch-meta"><span class="swatch-name">Success</span><span class="swatch-hex">#2F7D5C</span><span class="swatch-use">Delivered, in stock, success</span></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#8A6A2F"></div><div class="swatch-meta"><span class="swatch-name">Warning</span><span class="swatch-hex">#8A6A2F</span><span class="swatch-use">Pending, low stock, attention</span></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#A84646"></div><div class="swatch-meta"><span class="swatch-name">Error</span><span class="swatch-hex">#A84646</span><span class="swatch-use">Error, out of stock, destructive</span></div></div>
+        <div class="swatch"><div class="swatch-chip" style="background:#4F6773"></div><div class="swatch-meta"><span class="swatch-name">Info</span><span class="swatch-hex">#4F6773</span><span class="swatch-use">Shipping/info notices</span></div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Type scale</h2>
+      <div class="type-table">
+        <div class="type-row"><div class="type-label">H1 / Sora 600</div><div class="t-h1">Everyday essentials, chosen well.</div></div>
+        <div class="type-row"><div class="type-label">H2 / Sora 600</div><div class="t-h2">New picks for the week</div></div>
+        <div class="type-row"><div class="type-label">H3 / Sora 600</div><div class="t-h3">Wireless Earbuds, 40 hr playtime</div></div>
+        <div class="type-row"><div class="type-label">Body / Source Sans 3</div><div class="t-body">Clear prices, real delivery details, and calm product browsing. Built for mobile-first shopping across India.</div></div>
+        <div class="type-row"><div class="type-label">Small / Muted</div><div class="t-small">Delivery by Tuesday · UPI, cards, COD accepted · Easy 7-day returns</div></div>
+        <div class="type-row"><div class="type-label">Label / 600</div><div class="t-label">Pincode 560001 · In stock</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Buttons & inputs</h2>
+      <div class="btn-row" style="margin-bottom:20px;">
+        <button class="btn btn-primary">Add to cart</button>
+        <button class="btn btn-secondary">View details</button>
+        <button class="btn btn-ghost">Check delivery</button>
+        <button class="btn btn-primary" disabled>Out of stock</button>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="search-demo">Search</label>
+          <input class="input" id="search-demo" type="search" placeholder="Search products, brands, categories">
+        </div>
+        <div class="field">
+          <label for="pin-demo">Delivery pincode</label>
+          <input class="input" id="pin-demo" type="text" inputmode="numeric" placeholder="Enter 6-digit pincode" value="560001">
+          <div class="help">Delivery by Tue, 2 Dec · Free above ₹999</div>
+        </div>
+        <div class="field">
+          <label for="sort-demo">Sort by</label>
+          <select class="select" id="sort-demo"><option>Popular</option><option>Price: low to high</option><option>Price: high to low</option><option>Newest</option></select>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Badges</h2>
+      <div class="badge-row">
+        <span class="badge badge-grove">New</span>
+        <span class="badge badge-neutral">Bestseller</span>
+        <span class="badge badge-success">In stock</span>
+        <span class="badge badge-warning">Low stock</span>
+        <span class="badge badge-error">Sold out</span>
+        <span class="badge badge-neutral">COD available</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Product card</h2>
+      <div class="cards">
+        <article class="product-card">
+          <div class="product-media kcut-line">
+            <span class="kcut-notch" aria-hidden="true"></span>
+            <img class="img-primary" alt="Olive overshirt on neutral background" src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80">
+            <img class="img-secondary" alt="Olive overshirt detail" src="https://images.unsplash.com/photo-1621072156002-e2fccdc0b176?auto=format&fit=crop&w=700&q=80">
+            <button class="product-wish" aria-label="Add to wishlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.5 5.5 0 0 1 12 5.7 5.5 5.5 0 0 1 21.3 12c-2.3 4.6-9.3 9-9.3 9Z"/></svg></button>
+          </div>
+          <div class="product-body">
+            <div class="product-brand">KryzonMart Basics</div>
+            <h3 class="product-name">Cotton Everyday Overshirt</h3>
+            <div class="price-row"><span class="price-now">₹1,199</span><span class="price-mrp">₹1,599</span><span class="price-off">25% off</span></div>
+            <div class="product-meta"><span>4.3 ★ (128)</span><span>2-day delivery</span></div>
+            <button class="add-btn">Add to cart</button>
+          </div>
+        </article>
+
+        <article class="product-card">
+          <div class="product-media kcut-line">
+            <span class="kcut-notch" aria-hidden="true"></span>
+            <img class="img-primary" alt="Wireless headphones on desk" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80">
+            <img class="img-secondary" alt="Wireless headphones worn" src="https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=700&q=80">
+            <button class="product-wish" aria-label="Add to wishlist"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.5 5.5 0 0 1 12 5.7 5.5 5.5 0 0 1 21.3 12c-2.3 4.6-9.3 9-9.3 9Z"/></svg></button>
+          </div>
+          <div class="product-body">
+            <div class="product-brand">Kryzon Audio</div>
+            <h3 class="product-name">Wireless Headphones, 40 hr</h3>
+            <div class="price-row"><span class="price-now">₹2,499</span><span class="price-mrp">₹3,999</span><span class="price-off">38% off</span></div>
+            <div class="product-meta"><span>4.5 ★ (842)</span><span>Free delivery</span></div>
+            <button class="add-btn">Add to cart</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Category tile</h2>
+      <div class="cat-grid">
+        <a class="cat-tile" href="#">
+          <div class="cat-media kcut-line"><span class="kcut-notch" aria-hidden="true"></span><img alt="Fashion category" src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=600&q=80"></div>
+          <div class="cat-name">Fashion</div><div class="cat-count">2,400+ items</div>
+        </a>
+        <a class="cat-tile" href="#">
+          <div class="cat-media kcut-line"><span class="kcut-notch" aria-hidden="true"></span><img alt="Food and beverage category" src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80"></div>
+          <div class="cat-name">Food & Beverage</div><div class="cat-count">860+ items</div>
+        </a>
+        <a class="cat-tile" href="#">
+          <div class="cat-media kcut-line"><span class="kcut-notch" aria-hidden="true"></span><img alt="Home and living category" src="https://images.unsplash.com/photo-1484101403633-562f891dc89a?auto=format&fit=crop&w=600&q=80"></div>
+          <div class="cat-name">Home & Living</div><div class="cat-count">1,320+ items</div>
+        </a>
+        <a class="cat-tile" href="#">
+          <div class="cat-media kcut-line"><span class="kcut-notch" aria-hidden="true"></span><img alt="Technology category" src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=600&q=80"></div>
+          <div class="cat-name">Technology</div><div class="cat-count">540+ items</div>
+        </a>
+        <a class="cat-tile" href="#">
+          <div class="cat-media kcut-line"><span class="kcut-notch" aria-hidden="true"></span><img alt="Travel and outdoor category" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80"></div>
+          <div class="cat-name">Travel & Outdoor</div><div class="cat-count">410+ items</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Header</h2>
+      <div class="header-demo">
+        <div class="topbar">
+          <div>Free delivery over ₹999 <span class="hide-mobile"> · COD & UPI available</span></div>
+          <div class="hide-mobile"><a href="#">Track order</a> · <a href="#">Help</a></div>
+        </div>
+        <div class="header-main">
+          <a class="logo-lockup" href="#" aria-label="KryzonMart home">
+            <div class="logo-mark" aria-hidden="true">K</div>
+            <div class="logo-word" style="font-size:22px;">Kryzon<span>Mart</span></div>
+          </a>
+          <div class="search" role="search" aria-label="Search products">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>Search products, brands, and categories</span>
+          </div>
+          <div class="header-actions">
+            <a class="icon-btn" href="#" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25"/><path d="M4.5 19.25c0-3.4 3.1-5.75 7.5-5.75s7.5 2.35 7.5 5.75"/></svg></a>
+            <a class="icon-btn" href="#" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20.25S4.75 15.9 3.1 10.8A5.1 5.1 0 0 1 12 5.95a5.1 5.1 0 0 1 8.9 4.85c-1.65 5.1-8.9 9.45-8.9 9.45Z"/></svg></a>
+            <a class="icon-btn" href="#" aria-label="Cart"><svg viewBox="0 0 24 24"><path d="M3.5 5.5h2l2 10h10l2-7H7"/><circle cx="9.5" cy="18" r="1"/><circle cx="16.5" cy="18" r="1"/></svg></a>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Primary categories">
+          <a class="active" href="#">All categories</a>
+          <a href="#">Fashion</a>
+          <a href="#">Food & Beverage</a>
+          <a href="#">Home & Living</a>
+          <a href="#">Technology</a>
+          <a href="#">Travel & Outdoor</a>
+          <a href="#">Deals</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">Hero sample</h2>
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">New season picks</div>
+          <h3>Everyday essentials, chosen well.</h3>
+          <p>From fashion and home to tech and travel, find useful products with clear prices, quick delivery, and dependable support across India.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary">Shop new arrivals</button>
+            <button class="btn btn-secondary">Browse categories</button>
+          </div>
+          <div class="hero-trust">
+            <span>UPI & COD</span><span class="dot"></span><span>Easy returns</span><span class="dot"></span><span>Delivery across India</span>
+          </div>
+        </div>
+        <div class="hero-media kcut-line">
+          <span class="kcut-notch" aria-hidden="true"></span>
+          <img alt="Editorial lifestyle desk with headphones and warm natural light" src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80">
+        </div>
+      </div>
+    </section>
+
+    <div class="note">
+      <strong>Phase 3 check:</strong> D1 K-Cut Ledger only. Tokens used: Ink #1E2428, Paper #F5F1EB, Grove #3F5C52, status colors muted. Fonts: Sora + Source Sans 3. Radius 2px. 1px hairlines. No gradients/glow/heavy shadows. K-Cut notch present on logo, cards, category tiles, hero. Prices without “.00”. Approve or request changes before Phase 4.
+    </div>
+  </div>
+</body>
+</html>

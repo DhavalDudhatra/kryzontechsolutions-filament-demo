@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class JournalLine extends Model
 {
-    protected $fillable = ['journal_entry_id', 'account_id', 'debit', 'credit'];
+    protected $fillable = ['journal_entry_id', 'account_id', 'debit', 'credit', 'is_reversal'];
 
     protected $casts = [
         'debit' => 'decimal:2',
         'credit' => 'decimal:2',
+        'is_reversal' => 'boolean',
     ];
 
     /** @return BelongsTo<JournalEntry, $this> */

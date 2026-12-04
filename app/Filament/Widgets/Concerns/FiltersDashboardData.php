@@ -102,7 +102,6 @@ trait FiltersDashboardData
     }
 
     /**
-     * @param  Builder  $query
      * @return Collection<string, float>
      */
     protected function monthlyRevenue(Builder $query): Collection
@@ -125,7 +124,6 @@ trait FiltersDashboardData
     }
 
     /**
-     * @param  Builder  $query
      * @return Collection<string, int>
      */
     protected function monthlyCounts(Builder $query): Collection

@@ -93,8 +93,9 @@ export function useCart() {
 
     const remove = (id: number): void => setItems((current) => current.filter((item) => item.id !== id));
     const clear = (): void => setItems([]);
+    const replace = (nextItems: CartItem[]): void => setItems(nextItems);
     const count = useMemo(() => items.reduce((total, item) => total + item.quantity, 0), [items]);
     const subtotal = useMemo(() => items.reduce((total, item) => total + item.price * item.quantity, 0), [items]);
 
-    return { items, add, update, remove, clear, count, subtotal };
+    return { items, add, update, remove, clear, replace, hydrated, count, subtotal };
 }

@@ -18,7 +18,9 @@ class JournalEntry extends Model
 {
     use LogsActivity;
 
-    protected $fillable = ['entry_number', 'description', 'reference_type', 'reference_id'];
+    protected $fillable = ['entry_number', 'description', 'reference_type', 'reference_id', 'legal_entity_id', 'posted_at', 'reversed_at', 'reversal_of_id', 'posted_by', 'reversed_by'];
+
+    protected $casts = ['posted_at' => 'datetime', 'reversed_at' => 'datetime'];
 
     public function getActivitylogOptions(): LogOptions
     {

@@ -1,3 +1,5 @@
 <?php
 
-// No scheduled tasks are currently defined.
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('reports:run-scheduled')->dailyAt('01:00')->withoutOverlapping();

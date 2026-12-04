@@ -18,6 +18,8 @@ class SettingsSeeder extends Seeder
             'contact_email' => '',
             'contact_phone' => '',
             'company_address' => '',
+            'free_shipping_threshold' => '500',
+            'shipping_fee' => '49',
             'primary_color' => '#4f46e5',
             'light_logo' => null,
             'dark_logo' => null,

@@ -20,7 +20,13 @@ class ActivityLogsTable
                 TextColumn::make('causer.name')->label('Causer')->placeholder('System')->searchable()->sortable(),
                 TextColumn::make('description')->searchable()->limit(60),
                 TextColumn::make('subject_type')->label('Subject')->formatStateUsing(fn (?string $state): string => class_basename($state ?? '-'))->sortable(),
-                TextColumn::make('event')->badge()->sortable()->placeholder('-'),
+                TextColumn::make('event')->badge()->sortable()->placeholder('-')->colors([
+                    'success' => 'created',
+                    'info' => 'updated',
+                    'danger' => 'deleted',
+                    'warning' => 'restored',
+                    'gray' => fn (?string $state): bool => blank($state) || ! in_array($state, ['created', 'updated', 'deleted', 'restored'], true),
+                ]),
                 TextColumn::make('created_at')->dateTime(DateFormats::dateTime())->sortable(),
             ])
             ->filters([

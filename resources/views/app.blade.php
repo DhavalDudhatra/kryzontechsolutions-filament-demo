@@ -20,26 +20,17 @@
         })();
     </script>
 
-    {{-- Inline style to set the HTML background color based on our theme in app.css --}}
-    <style>
-        html {
-            background-color: oklch(1 0 0);
-        }
+    {{-- Document background is owned by design-system.css. --}}
 
-        html.dark {
-            background-color: oklch(0.145 0 0);
-        }
-    </style>
-
-    <meta name="description" content="{{ config('app.description', config('app.name', 'Laravel')) }}">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="description" content="{{ config('app.description', config('app.name', 'KryzonMart')) }}">
+    {{-- Semantic colors live in design-system.css. --}}
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ config('app.name', 'Laravel') }}">
-    <meta property="og:description" content="{{ config('app.description', config('app.name', 'Laravel')) }}">
+    <meta property="og:title" content="{{ config('app.name', 'KryzonMart') }}">
+    <meta property="og:description" content="{{ config('app.description', config('app.name', 'KryzonMart')) }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta name="twitter:card" content="summary">
     <link rel="canonical" href="{{ url()->current() }}">
-    <link rel="icon" href="{{ config('app.favicon', asset('favicon.ico')) }}">
+    <link rel="icon" type="image/svg+xml" href="{{ config('app.favicon', asset('kryzonmart-favicon.svg')) }}">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
     @fonts
@@ -51,7 +42,7 @@
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
     <x-inertia::head>
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ config('app.name', 'KryzonMart') }}</title>
     </x-inertia::head>
 </head>
 

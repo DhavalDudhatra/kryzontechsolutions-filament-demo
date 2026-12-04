@@ -7,7 +7,6 @@ use App\Filament\Support\FileUploadConfig;
 use App\Models\Setting;
 use App\Support\SettingsStore;
 use App\Support\TwoFactorSettings;
-use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Select;
@@ -38,7 +37,9 @@ class Settings extends Page
 
     protected static ?string $title = 'Settings';
 
-    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog-6-tooth';
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Settings';
 
     protected static ?int $navigationSort = 99;
 
@@ -76,6 +77,8 @@ class Settings extends Page
             'contact_email' => '',
             'contact_phone' => '',
             'company_address' => '',
+            'free_shipping_threshold' => '500',
+            'shipping_fee' => '49',
             'primary_color' => '#4f46e5',
             'light_logo' => null,
             'dark_logo' => null,
@@ -174,6 +177,20 @@ class Settings extends Page
                     ->rows(3)
                     ->placeholder('Enter your company address')
                     ->columnSpanFull(),
+
+                TextInput::make('free_shipping_threshold')
+                    ->label('Free Shipping Threshold')
+                    ->numeric()
+                    ->minValue(0)
+                    ->default(500)
+                    ->helperText('Order subtotal at or above this amount gets free shipping.'),
+
+                TextInput::make('shipping_fee')
+                    ->label('Standard Shipping Fee')
+                    ->numeric()
+                    ->minValue(0)
+                    ->default(49)
+                    ->helperText('Shipping fee applied when subtotal is below the threshold.'),
             ]);
     }
 

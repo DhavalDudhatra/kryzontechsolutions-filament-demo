@@ -4,7 +4,7 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import { createInertiaApp } from '@inertiajs/react';
 
-const appName = window.__APP_NAME__ || import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = window.__APP_NAME__ || import.meta.env.VITE_APP_NAME || 'KryzonMart';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -26,7 +26,10 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#4B5563',
+        color: '#0F3D2E',
+        delay: 150,
+        includeCSS: true,
+        showSpinner: false,
     },
 });
 

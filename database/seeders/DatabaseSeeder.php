@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             SettingsSeeder::class,
             TwoFactorSettingsSeeder::class,
             EmailTemplateSeeder::class,
+            ContentPageSeeder::class,
+            FaqSeeder::class,
             ProductSeeder::class,
         ]);
     }

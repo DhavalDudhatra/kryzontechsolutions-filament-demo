@@ -37,6 +37,9 @@ enum OrderStatus: string implements HasColor, HasLabel
     }
 
     // Get all statuses that can be transitioned to.
+    /**
+     * @return list<self>
+     */
     public function allowedTransitions(): array
     {
         return match ($this) {

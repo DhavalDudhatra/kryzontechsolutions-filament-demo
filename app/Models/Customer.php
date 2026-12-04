@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
@@ -45,5 +46,29 @@ class Customer extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    /** @return BelongsToMany<CustomerSegment, $this> */
+    public function segments(): BelongsToMany
+    {
+        return $this->belongsToMany(CustomerSegment::class, 'customer_segment', 'customer_id', 'segment_id')->withTimestamps();
+    }
+
+    /** @return HasMany<CustomerInteraction, $this> */
+    public function interactions(): HasMany
+    {
+        return $this->hasMany(CustomerInteraction::class);
+    }
+
+    /** @return HasMany<SupportTicket, $this> */
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class);
+    }
+
+    /** @return HasMany<CustomerNotification, $this> */
+    public function notifications(): HasMany
+    {
+        return $this->hasMany(CustomerNotification::class);
     }
 }

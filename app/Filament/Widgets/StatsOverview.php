@@ -60,7 +60,7 @@ class StatsOverview extends StatsOverviewWidget
         $needsAttention = $pendingOrders + $lowStock;
 
         return [
-            Stat::make('Sales', '$'.number_format($revenue, 2))
+            Stat::make('Revenue', 'Rs. '.number_format($revenue, 2))
                 ->description("Total earned {$periodDescription}")
                 ->icon(Heroicon::OutlinedBanknotes)
                 ->color('success')

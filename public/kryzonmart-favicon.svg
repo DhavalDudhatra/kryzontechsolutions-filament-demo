@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">KryzonMart</title>
+  <rect width="64" height="64" rx="16" fill="#0F3D2E"/>
+  <path d="M18 13v38M21 32 46 14" fill="none" stroke="#F5F1EB" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.5"/>
+  <path d="m21 32 25 18" fill="none" stroke="#E3B24F" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.5"/>
+</svg>

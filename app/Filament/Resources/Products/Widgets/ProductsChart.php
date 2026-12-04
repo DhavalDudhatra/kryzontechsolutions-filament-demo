@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Gate;
 class ProductsChart extends ChartWidget
 {
     // Shared date-range handling and monthly aggregation.
-    /** @use FiltersDashboardData<\App\Models\Product> */
+    /** @use FiltersDashboardData<Product> */
     use FiltersDashboardData;
 
     // Accesses the dashboard's selected filters.

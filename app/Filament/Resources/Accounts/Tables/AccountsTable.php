@@ -46,6 +46,7 @@ class AccountsTable
             ->paginated([5, 10, 25, 50, 100])->striped()->defaultSort('code')->columnManagerWidth(Width::ThreeExtraSmall)->columnManagerMaxHeight('200px')->persistColumnsInSession()->loadingSkeleton();
     }
 
+    /** @return array<int, mixed> */
     private static function formSchema(): array
     {
         return [
