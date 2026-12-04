@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -18,10 +19,11 @@ class OrderService
     ) {}
 
     // Create Order Code
-    public function create(array $data): Order
+    public function create(array $data, ?User $customer = null): Order
     {
-        $order = DB::transaction(function () use ($data) {
+        $order = DB::transaction(function () use ($data, $customer) {
             $order = Order::create([
+                'user_id' => $customer?->id,
                 'order_number' => $this->generateOrderNumber(),
                 'customer_name' => $data['customer_name'],
                 'customer_email' => $data['customer_email'] ?? null,
@@ -121,7 +123,7 @@ class OrderService
         $items = collect($items ?? [])
             ->filter(fn ($item) => ! empty($item['product_id']));
 
-        $prices = Product::withTrashed()
+        $prices = Product::whereNotTrashed()
             ->whereIn('id', $items->pluck('product_id'))
             ->pluck('price', 'id');
 
@@ -159,7 +161,7 @@ class OrderService
 
         $existing = $order->items()->lockForUpdate()->get()->keyBy('id');
 
-        $products = Product::withTrashed()
+        $products = Product::whereNotTrashed()
             ->whereIn('id', $productIds->merge($existing->pluck('product_id'))->unique())
             ->orderBy('id')
             ->lockForUpdate()
@@ -198,7 +200,15 @@ class OrderService
             $committed = $commitsStock ? $quantity : 0;
             $price = (float) ($base->unit_price ?? $product->price);
 
-            $stockChanges[$productId] = ($stockChanges[$productId] ?? 0)
+            // Check stock availability before committing - prevent overselling
+$availableStock = $product->stock_quantity - ($product->committed_quantity ?? 0);
+if ($committed > $availableStock && $base->committed_quantity ?? 0 < $committed) {
+    throw ValidationException::withMessages([
+        'items' => "Insufficient stock for {$product->name}. Only {$availableStock} available.",
+    ]);
+}
+
+$stockChanges[$productId] = ($stockChanges[$productId] ?? 0)
                 + $committed
                 - ($base->committed_quantity ?? 0);
 
