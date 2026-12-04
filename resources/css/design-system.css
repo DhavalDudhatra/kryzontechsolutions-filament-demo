@@ -1,0 +1,364 @@
+/* KryzonMart design system — Tailwind v4 reads @theme. */
+
+/* ==========================================================================
+   THEME CONFIGURATION
+   ========================================================================== */
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-heading: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* Typography scale: 12 / 14 / 16 / 20 / 28 / 40 */
+    --text-xs: 12px;
+    --text-sm: 14px;
+    --text-base: 16px;
+    --text-lg: 20px;
+    --text-xl: 20px;
+    --text-2xl: 28px;
+    --text-3xl: 40px;
+    --text-xs--line-height: 1.5;
+    --text-sm--line-height: 1.5;
+    --text-base--line-height: 1.5;
+    --text-lg--line-height: 1.3;
+    --text-xl--line-height: 1.3;
+    --text-2xl--line-height: 1.15;
+    --text-3xl--line-height: 1.1;
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    /* Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 */
+    --spacing: 4px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-12: 48px;
+
+    /* Radius: 6 / 8 / 12 */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius: 8px;
+
+    /* Only sm / md shadows */
+    --shadow-sm: 0 1px 2px color-mix(in srgb, var(--km-text) 6%, transparent);
+    --shadow-md: 0 4px 12px color-mix(in srgb, var(--km-text) 8%, transparent);
+    --shadow-card: var(--shadow-sm);
+    --km-shadow-sm: var(--shadow-sm);
+    --km-shadow-md: var(--shadow-md);
+    /* Z-index layers */
+    --km-z-base: 0;
+    --km-z-raised: 10;
+    --km-z-dropdown: 100;
+    --km-z-sticky: 200;
+    --km-z-header: 300;
+    --km-z-overlay: 400;
+    --km-z-modal: 500;
+    --km-z-drawer: 600;
+    --km-z-toast: 700;
+    --km-z-tooltip: 800;
+    --z-base: var(--km-z-base);
+    --z-raised: var(--km-z-raised);
+    --z-dropdown: var(--km-z-dropdown);
+    --z-sticky: var(--km-z-sticky);
+    --z-header: var(--km-z-header);
+    --z-overlay: var(--km-z-overlay);
+    --z-modal: var(--km-z-modal);
+    --z-drawer: var(--km-z-drawer);
+    --z-toast: var(--km-z-toast);
+    --z-tooltip: var(--km-z-tooltip);
+
+    /* Breakpoints: 360 / 768 / 1024 / 1320. rem assumes 16px root. */
+    --breakpoint-mobile: 22.5rem;
+    --breakpoint-tablet: 48rem;
+    --breakpoint-desktop: 64rem;
+    --breakpoint-wide: 82.5rem;
+
+    /* KryzonMart semantic colors. Accent is CTA-only. */
+    --km-brand-primary: #0f3d2e;
+    --km-brand-primary-foreground: #ffffff;
+    --km-accent: #f5c35e;
+    --km-accent-foreground: #171c1f;
+
+    --km-neutral-0: #ffffff;
+    --km-neutral-50: #f6f6f4;
+    --km-neutral-100: #e6e6e1;
+    --km-neutral-200: #d1d5db;
+    --km-neutral-300: #9ca3af;
+    --km-neutral-400: #6b6b66;
+    --km-neutral-500: #4b5563;
+    --km-neutral-600: #374151;
+    --km-neutral-700: #1f2937;
+    --km-neutral-800: #171c1f;
+    --km-neutral-900: #111827;
+
+    --km-background: var(--km-neutral-0);
+    --km-surface: var(--km-neutral-0);
+    --km-surface-muted: var(--km-neutral-50);
+    --km-surface-hover: var(--km-neutral-50);
+    --km-border: var(--km-neutral-200);
+    --km-input: var(--km-neutral-0);
+    --km-ring: var(--km-brand-primary);
+    --km-text: var(--km-neutral-800);
+    --km-muted: var(--km-neutral-400);
+
+    --km-success: #15803d;
+    --km-success-foreground: #ffffff;
+    --km-warning: #b45309;
+    --km-warning-foreground: #ffffff;
+    --km-danger: #b91c1c;
+    --km-danger-foreground: #ffffff;
+
+    /* Tailwind semantic aliases. */
+    --color-primary: var(--km-brand-primary);
+    --color-primary-foreground: var(--km-brand-primary-foreground);
+    --color-accent: var(--km-accent);
+    --color-accent-foreground: var(--km-accent-foreground);
+    --color-background: var(--km-background);
+    --color-foreground: var(--km-text);
+    --color-card: var(--km-surface);
+    --color-card-foreground: var(--km-text);
+    --color-muted: var(--km-surface-muted);
+    --color-muted-foreground: var(--km-muted);
+    --color-border: var(--km-border);
+    --color-input: var(--km-input);
+    --color-ring: var(--km-ring);
+    --color-success: var(--km-success);
+    --color-success-foreground: var(--km-success-foreground);
+    --color-warning: var(--km-warning);
+    --color-warning-foreground: var(--km-warning-foreground);
+    --color-danger: var(--km-danger);
+    --color-danger-foreground: var(--km-danger-foreground);
+    --color-surface: var(--km-surface);
+    --color-surface-muted: var(--km-surface-muted);
+    --color-text: var(--km-text);
+    --color-text-muted: var(--km-muted);
+}
+
+/* ==========================================================================
+   APP DARK MODE
+   ========================================================================== */
+.dark {
+    color-scheme: dark;
+
+    --km-brand-primary: #6a9486;
+    --km-brand-primary-foreground: #171c1f;
+    --km-accent: #f5f1eb;
+    --km-accent-foreground: #171c1f;
+    --km-background: #171c1f;
+    --km-surface: #1e2428;
+    --km-surface-muted: #283034;
+    --km-surface-hover: #283034;
+    --km-border: #333c41;
+    --km-input: #333c41;
+    --km-ring: #6a9486;
+    --km-text: #f5f1eb;
+    --km-muted: #b3aaa0;
+
+    --km-success: #5baa88;
+    --km-success-foreground: #171c1f;
+    --km-warning: #c49a52;
+    --km-warning-foreground: #171c1f;
+    --km-danger: #d46a6a;
+    --km-danger-foreground: #171c1f;
+
+    --color-primary: var(--km-brand-primary);
+    --color-primary-foreground: var(--km-brand-primary-foreground);
+    --color-accent: var(--km-accent);
+    --color-accent-foreground: var(--km-accent-foreground);
+    --color-background: var(--km-background);
+    --color-foreground: var(--km-text);
+    --color-card: var(--km-surface);
+    --color-card-foreground: var(--km-text);
+    --color-muted: var(--km-surface-muted);
+    --color-muted-foreground: var(--km-muted);
+    --color-border: var(--km-border);
+    --color-input: var(--km-input);
+    --color-ring: var(--km-ring);
+    --color-success: var(--km-success);
+    --color-success-foreground: var(--km-success-foreground);
+    --color-warning: var(--km-warning);
+    --color-warning-foreground: var(--km-warning-foreground);
+    --color-danger: var(--km-danger);
+    --color-danger-foreground: var(--km-danger-foreground);
+    --color-surface: var(--km-surface);
+    --color-surface-muted: var(--km-surface-muted);
+    --color-text: var(--km-text);
+    --color-text-muted: var(--km-muted);
+}
+
+/* ==========================================================================
+   UTILITY CLASSES
+   ========================================================================== */
+
+@utility container-site {
+    margin-inline: auto;
+    width: 100%;
+    max-width: var(--breakpoint-wide);
+    padding-inline: var(--space-4);
+
+    @media (min-width: 48rem) {
+        padding-inline: var(--space-6);
+    }
+
+    @media (min-width: 64rem) {
+        padding-inline: var(--space-8);
+    }
+}
+
+@utility k-cut {
+    position: relative;
+    overflow: hidden;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: var(--space-3);
+        height: var(--space-3);
+        background: var(--km-background);
+        clip-path: polygon(100% 0, 0 0, 100% 100%);
+        z-index: var(--km-z-raised);
+        pointer-events: none;
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: var(--space-4);
+        height: 1px;
+        background: color-mix(in srgb, var(--km-text) 35%, transparent);
+        transform-origin: top right;
+        transform: rotate(-45deg);
+        z-index: calc(var(--km-z-raised) + 1);
+        pointer-events: none;
+    }
+}
+
+/* ==========================================================================
+   ANIMATIONS KEYFRAMES
+   ========================================================================== */
+
+@keyframes km-content-enter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes km-feature-enter {
+    from { opacity: 0; transform: translateY(6px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes km-menu-enter {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes km-button-enter {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes km-price-count {
+    0% { opacity: 0; transform: scale(0.8); }
+    50% { opacity: 0.5; transform: scale(1.1); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes km-star-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+/* Apply animations to elements */
+.km-home-copy { animation: km-content-enter 320ms cubic-bezier(.2,.8,.2,1) both; }
+.km-home-feature { animation: km-feature-enter 380ms 70ms cubic-bezier(.2,.8,.2,1) both; }
+.km-menu-enter { animation: km-menu-enter 180ms cubic-bezier(.2,.8,.2,1) both; }
+.km-button-enter { animation: km-button-enter 250ms cubic-bezier(.2,.8,.2,1) both; }
+.km-price-count { animation: km-price-count 400ms ease-out both; }
+.km-star-pulse { animation: km-star-pulse 2s ease-in-out infinite both; }
+
+/* ==========================================================================
+   STOREFRONT TRANSITIONS
+   ========================================================================== */
+
+.km-storefront a,
+.km-storefront button {
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+    transition-property: color, background-color, border-color, transform, box-shadow;
+}
+
+.km-storefront article,
+.km-storefront article img,
+.km-storefront a img {
+    transition: transform 220ms cubic-bezier(.2, .8, .2, 1), box-shadow 220ms ease, opacity 200ms ease;
+}
+
+.km-storefront article:hover,
+.km-storefront article:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: var(--km-shadow-md);
+}
+
+.km-storefront a:hover,
+.km-storefront a:focus-visible {
+    color: var(--km-accent);
+}
+
+/* ==========================================================================
+   REDUCED MOTION MEDIA QUERY
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .km-home-copy,
+    .km-home-feature,
+    .km-menu-enter {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .km-button-enter,
+    .km-price-count,
+    .km-star-pulse {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* ==========================================================================
+   GLOBAL SCROLLBAR STYLING
+   ========================================================================== */
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--km-neutral-100);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--km-neutral-300);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--km-neutral-400);
+}
+
+/* Firefox */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--km-neutral-300) var(--km-neutral-100);
+}
